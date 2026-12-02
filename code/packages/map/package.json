@@ -1,0 +1,26 @@
+{
+  "name": "@repo/map",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./maptiler": "./src/maptiler.ts",
+    "./maptiler/vite-worker": "./src/maptiler-vite-worker.ts",
+    "./leaflet": "./src/leaflet.ts",
+    "./cesium": "./src/cesium.ts",
+    "./maptiler.css": "./src/maptiler.css",
+    "./leaflet.css": "./src/leaflet.css",
+    "./cesium.css": "./src/cesium.css"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config ../../vitest.config.mjs"
+  },
+  "dependencies": {
+    "@maptiler/sdk": "^5.0.0",
+    "@types/leaflet": "^1.9.23",
+    "cesium": "^1.148.0",
+    "leaflet": "^1.9.4"
+  }
+}

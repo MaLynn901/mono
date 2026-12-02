@@ -33,6 +33,12 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Test packages
         run: pnpm test
+      - name: Jest tests
+        run: pnpm test:jest
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser tests
+        run: pnpm test:e2e
       - name: ESLint
         run: pnpm lint
       - name: Typecheck
