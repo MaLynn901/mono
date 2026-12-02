@@ -15,6 +15,7 @@ pnpm dev
 - `packages/mqtt`：共用 MQTT.js 客戶端 API
 - `packages/rabbitmq-mqtt`：RabbitMQ Web MQTT 連線入口
 - `packages/map`：MapTiler、Cesium 與 Leaflet 地圖 API
+- `packages/i18n`：React 多語系與遠端翻譯更新
 
 `apps/web` 已設定 Tailwind Vite 插件、QueryClientProvider，並透過 `packages/ui` 使用 MUI。新增應用程式時，需安裝並設定 `@tailwindcss/vite`，匯入 `@repo/ui/styles.css`，設定掃描該應用程式的 Tailwind 類別，並透過 `QueryClientProvider` 提供 QueryClient。
 

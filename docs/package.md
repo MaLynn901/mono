@@ -6,7 +6,7 @@
 
 ## 範圍與結果
 
-查核 `code` workspace 的九個 `package.json`，並以 `pnpm-lock.yaml` 中實際解析的版本執行 `pnpm audit --json`（pnpm 9.6.0）。查核包含直接與傳遞相依套件；工具回報總計 776 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
+查核 `code` workspace 的十個 `package.json`，並以 `pnpm-lock.yaml` 中實際解析的版本執行 `pnpm audit --json`（pnpm 9.6.0）。查核包含直接與傳遞相依套件；工具回報總計 780 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
 
 | 嚴重程度 | 數量 |
 | --- | ---: |
@@ -56,6 +56,7 @@
 | eslint-plugin-react-refresh | 0.5.8 | React Refresh 規則 |
 | globals | 17.15.0 | ESLint 全域變數設定 |
 | jsdom | 31.0.1 | 測試用 DOM 環境 |
+| i18next | 27.2.10 | 國際化 |
 | jest | 30.5.2 | 單元測試執行器 |
 | leaflet | 1.9.4 | 2D 地圖 |
 | mqtt | 5.17.0 | MQTT 客戶端 |
@@ -64,6 +65,7 @@
 | typescript-eslint | 8.74.0 | TypeScript ESLint 規則 |
 | react | 19.3.1 | 執行環境、UI peer dependency |
 | react-dom | 19.3.1 | 執行環境 |
+| react-i18next | 18.0.3 | React 國際化整合 |
 | tailwindcss | 4.3.5 | UI 樣式 |
 | zod | 4.6.7 | 資料驗證 |
 | @types/node | 24.19.4 | 開發型別 |
