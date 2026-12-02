@@ -11,7 +11,11 @@ pnpm dev
 - `packages/ui`：共用 React 元件、MUI 及 Tailwind CSS v4 樣式入口
 - `packages/query`：共用 TanStack Query API
 - `packages/validation`：共用 Zod 資料驗證 API
+- `packages/websocket`：原生 WebSocket 連線入口
+- `packages/mqtt`：共用 MQTT.js 客戶端 API
+- `packages/rabbitmq-mqtt`：RabbitMQ Web MQTT 連線入口
+- `packages/map`：MapTiler、Cesium 與 Leaflet 地圖 API
 
 `apps/web` 已設定 Tailwind Vite 插件、QueryClientProvider，並透過 `packages/ui` 使用 MUI。新增應用程式時，需安裝並設定 `@tailwindcss/vite`，匯入 `@repo/ui/styles.css`，設定掃描該應用程式的 Tailwind 類別，並透過 `QueryClientProvider` 提供 QueryClient。
 
-常用指令：`pnpm build`、`pnpm typecheck`、`pnpm lint`（使用 ESLint 檢查所有 workspace）、`pnpm test`（執行各套件測試）。
+常用指令：`pnpm build`、`pnpm typecheck`、`pnpm lint`、`pnpm test`（Vitest 各套件測試）、`pnpm test:jest`、`pnpm test:e2e`（Playwright；首次執行前需 `pnpm exec playwright install chromium`）。

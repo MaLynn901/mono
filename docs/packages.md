@@ -1,6 +1,6 @@
 # 共用 packages 使用說明
 
-本文件介紹 `code/packages` 中的三個 pnpm workspace 套件。所有指令均從 `mono/code` 執行；首次使用先執行 `pnpm install`，啟動現有應用程式則執行 `pnpm dev`。下列新增相依套件的指令會修改 `package.json`：完成後請依 `code/AGENTS.md` 重新執行套件安全查核並更新 `docs/package.md`。
+本文件介紹 `code/packages` 中的 pnpm workspace 套件。所有指令均從 `mono/code` 執行；首次使用先執行 `pnpm install`，啟動現有應用程式則執行 `pnpm dev`。下列新增相依套件的指令會修改 `package.json`：完成後請依 `code/AGENTS.md` 重新執行套件安全查核並更新 `docs/package.md`。
 
 ## @repo/ui：共用元件、MUI 與 Tailwind CSS v4
 
@@ -132,6 +132,139 @@ console.log(user)
 
 `safeParse` 適合處理可能不合法的輸入；如希望失敗時直接拋出例外，可使用 `userSchema.parse(input)`。
 
+## @repo/websocket：原生 WebSocket
+
+```sh
+pnpm --filter <應用程式套件名稱> add '@repo/websocket@workspace:*'
+```
+
+```ts
+import { openWebSocket } from '@repo/websocket'
+
+const socket = openWebSocket('wss://example.com/socket')
+socket.addEventListener('open', () => socket.send('hello'))
+socket.addEventListener('message', (event) => console.log(event.data))
+socket.addEventListener('error', () => console.error('連線失敗'))
+// 不再使用時：socket.close()
+```
+
+使用執行環境提供的原生 WebSocket；需由呼叫端管理事件、重連與關閉。範例 URL 請換成實際服務，正式環境使用 `wss://`。
+
+## @repo/mqtt：MQTT.js
+
+```sh
+pnpm --filter <應用程式套件名稱> add '@repo/mqtt@workspace:*'
+```
+
+```ts
+import { connect } from '@repo/mqtt'
+
+const client = connect('wss://example.com/mqtt')
+client.on('connect', () => {
+  client.subscribe('demo/status', (error) => {
+    if (error) console.error(error)
+    else client.publish('demo/status', 'hello')
+  })
+})
+client.on('message', (topic, payload) => console.log(topic, payload.toString()))
+client.on('error', (error) => console.error(error))
+// 不再使用時：client.end()
+```
+
+瀏覽器必須使用支援 MQTT over WebSocket 的 broker；Node.js 也可使用 MQTT.js 支援的其他傳輸方式。請使用自己的 broker URL 和授權，不要在前端原始碼放置密碼或私鑰。`connect`、`connectAsync`、`MqttClient` 與 `IClientOptions` 由此套件匯出。
+
+## @repo/rabbitmq-mqtt：RabbitMQ 即時資料
+
+此套件使用 `@repo/mqtt` 連接 RabbitMQ 的 Web MQTT 端點；RabbitMQ 伺服器需啟用 `rabbitmq_web_mqtt` 外掛。以下為本機開發範例，請依實際設定提供使用者授權：
+
+```sh
+pnpm --filter <應用程式套件名稱> add '@repo/rabbitmq-mqtt@workspace:*'
+```
+
+```ts
+import { connectRabbitMqtt } from '@repo/rabbitmq-mqtt'
+
+const client = connectRabbitMqtt('ws://localhost:15675/ws', {
+  reconnectPeriod: 3000,
+})
+client.on('connect', () => {
+  client.subscribe('devices/+/status', { qos: 1 }, (error) => {
+    if (error) console.error('訂閱失敗', error)
+  })
+})
+client.on('message', (topic, payload) => console.log(topic, payload.toString()))
+client.on('error', (error) => console.error('連線失敗', error))
+// 元件卸載或不再使用時：client.end()
+```
+
+正式環境應使用 `wss://`、適當的驗證與權限，不要在前端程式碼內硬編碼密碼。`/ws` 與 `15675` 是 RabbitMQ Web MQTT 的預設開發端點，正式部署可能不同。RabbitMQ MQTT 不支援 QoS 2；連線、重新連線、訊息及清理皆由 MQTT.js client 管理。詳見 [RabbitMQ Web MQTT 文件](https://www.rabbitmq.com/docs/web-mqtt)及 [MQTT 限制](https://www.rabbitmq.com/docs/mqtt#limitations)。
+
+## @repo/map：MapTiler、Leaflet 和 Cesium
+
+三個地圖套件各有獨立匯入入口，可依需求選擇；`@repo/map` 本身不自動初始化地圖。先將它加入使用的應用程式：
+
+```sh
+pnpm --filter @repo/web add '@repo/map@workspace:*'
+```
+
+### Leaflet
+
+```ts
+import { map, tileLayer } from '@repo/map/leaflet'
+import '@repo/map/leaflet.css'
+
+const leafletMap = map('map').setView([25.033, 121.5654], 13)
+tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors',
+}).addTo(leafletMap)
+// 不再使用時：leafletMap.remove()
+```
+
+頁面需有 `<div id="map"></div>`，並設定容器高度；正式服務應遵守所使用圖磚供應商的使用政策。
+
+### MapTiler
+
+```ts
+import '@repo/map/maptiler/vite-worker' // Vite 專案使用本地 worker
+import { Map, config } from '@repo/map/maptiler'
+import '@repo/map/maptiler.css'
+
+config.apiKey = import.meta.env.VITE_MAPTILER_KEY
+const maptilerMap = new Map({
+  container: 'map',
+  center: [121.5654, 25.033], // 經度、緯度
+  zoom: 12,
+})
+// 不再使用時：maptilerMap.remove()
+```
+
+MapTiler 需要 API key。`VITE_` 變數會包含在瀏覽器程式碼中，不是秘密；應在供應商後台限制允許的來源及使用額度，不要提交含 key 的 `.env`。MapTiler SDK v5 預設可從 CDN 載入 worker，以上 Vite helper 則讓 worker 由應用程式打包。
+
+### Cesium
+
+Cesium 除了 CSS，還需要部署 `Workers`、`ThirdParty`、`Assets` 和 `Widgets` 靜態資料夾。以 `apps/web` 為例，安裝相依套件後可從 `mono/code` 手動複製至 Vite 的 public 目錄：
+
+```sh
+mkdir -p apps/web/public/cesium
+cp -R packages/map/node_modules/cesium/Build/Cesium/Workers packages/map/node_modules/cesium/Build/Cesium/ThirdParty packages/map/node_modules/cesium/Build/Cesium/Assets packages/map/node_modules/cesium/Build/Cesium/Widgets apps/web/public/cesium/
+```
+
+每次升級 Cesium 後需重新同步這些資源；部署於子路徑時也要調整 base URL。也可使用複製靜態資源的 Vite 外掛自動處理。依 [Cesium 官方說明](https://cesium.com/blog/2024/02/13/configuring-vite-or-webpack-for-cesiumjs/)，在 `vite.config.ts` 設定：
+
+```ts
+define: { CESIUM_BASE_URL: JSON.stringify('/cesium/') },
+```
+
+```ts
+import { Viewer } from '@repo/map/cesium'
+import '@repo/map/cesium.css'
+
+const viewer = new Viewer('map')
+// 不再使用時：viewer.destroy()
+```
+
+Cesium 預設資源可能需要 Cesium ion 存取權杖；使用自訂圖資時請依資料供應商設定。地圖容器需要明確高度，並確認瀏覽器支援 WebGL。
+
 ## 驗證變更
 
 從 `mono/code` 執行：
@@ -140,7 +273,12 @@ console.log(user)
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm test:jest
+pnpm exec playwright install chromium
+pnpm test:e2e
 pnpm build
 ```
 
-`pnpm test` 使用 Vitest 執行各套件的自動化測試；可使用 `pnpm --filter @repo/ui test`、`pnpm --filter @repo/query test` 或 `pnpm --filter @repo/validation test` 個別執行。測試涵蓋按鈕互動、Vite 編譯 Tailwind 樣式、查詢及 mutation、資料驗證；範例中的真實 API 需由應用程式自行提供。三個共用套件各有 lint 和 typecheck 指令。套件用途與既有設定也可參考 `code/README.md`。
+`pnpm test` 使用 Vitest 執行各套件的自動化測試；可使用 `pnpm --filter @repo/rabbitmq-mqtt test` 等指令個別執行。測試涵蓋按鈕互動、Tailwind 樣式、查詢、資料驗證及連線介面；WebSocket 和 RabbitMQ 測試採模擬，尚未連接實際服務。各共用套件均有 lint 和 typecheck 指令。套件用途與既有設定也可參考 `code/README.md`。
+
+Jest 範例位於 `code/tests/jest`，使用 Babel 轉換 TypeScript，測試環境為 Node；Babel 轉換不取代 `pnpm typecheck`。MSW 的 Node 測試範例位於 `code/packages/query/tests/msw.test.ts`，以攔截器模擬成功與錯誤回應，不需真實伺服器。Playwright 測試位於 `code/tests/e2e`，首次執行前需安裝 Chromium，測試時會啟動本機 Vite 伺服器。CI 會安裝 Chromium 並執行這三類測試。

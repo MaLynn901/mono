@@ -1,0 +1,13 @@
+{
+  "name": "@repo/rabbitmq-mqtt",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config ../../vitest.config.mjs"
+  },
+  "dependencies": { "@repo/mqtt": "workspace:*" }
+}
