@@ -57,6 +57,7 @@ jobs:
         working-directory: code
     steps:
       - name: Check Snyk token is configured
+        working-directory: .
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
