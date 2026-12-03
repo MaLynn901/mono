@@ -7,7 +7,7 @@ pnpm install
 pnpm dev
 ```
 
-`apps/web` 提供各共用套件的互動展示。WebSocket 與 MQTT 需由使用者輸入服務網址後才連線；MapTiler 需輸入瀏覽器用 API key，Cesium 以無底圖範例啟動。多語系的遠端更新預設讀取本機範例 JSON，也可輸入允許跨來源讀取的網址。
+`apps/web` 提供各共用套件的互動展示。WebSocket 與 MQTT 需由使用者輸入服務網址後才連線；MapTiler 需輸入瀏覽器用 API key，Cesium 可輸入 Cesium ion access token 載入衛星底圖，未輸入時顯示純色地球。多語系的遠端更新預設讀取本機範例 JSON，也可輸入允許跨來源讀取的網址。
 
 - `apps/web`：Vite + React + TypeScript 前端應用程式
 - `packages/ui`：共用 React 元件、MUI 及 Tailwind CSS v4 樣式入口
