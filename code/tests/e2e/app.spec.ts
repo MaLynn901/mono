@@ -99,3 +99,34 @@ test('Leaflet 與 Cesium 能在瀏覽器建立地圖', async ({ page }) => {
   expect(response.headers()['content-type']).toContain('application/json')
   expect(errors).toEqual([])
 })
+
+test('Cesium ion 使用輸入的 token 載入衛星底圖', async ({ page }) => {
+  let receivedToken: string | null = null
+  await page.route('https://api.cesium.com/v1/assets/2/endpoint**', async (route) => {
+    receivedToken = new URL(route.request().url()).searchParams.get('access_token')
+    await route.fulfill({ json: { type: 'IMAGERY', externalType: 'URL_TEMPLATE', attributions: [], options: { url: 'https://tiles.example.test/{z}/{x}/{y}.png' } }, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  await page.route('https://tiles.example.test/**', (route) => route.fulfill({
+    contentType: 'image/png',
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aZkAAAAASUVORK5CYII=', 'base64'),
+  }))
+  await page.goto('/')
+  await page.getByRole('button', { name: /Cesium 互動式 3D 地球/ }).click()
+  await page.getByLabel('Cesium ion access token（選填）').fill('test-token')
+  const tileRequest = page.waitForRequest((request) => request.url().startsWith('https://tiles.example.test/'))
+  await page.getByRole('button', { name: '載入地圖 ↗' }).click()
+  await expect(page.locator('.cesium-widget canvas')).toBeVisible({ timeout: 30000 })
+  await tileRequest
+  expect(receivedToken).toBe('test-token')
+  await expect(page.getByText('Cesium ion 圖資載入失敗', { exact: false })).toHaveCount(0)
+})
+
+test('Cesium ion token 無效時顯示錯誤', async ({ page }) => {
+  await page.route('https://api.cesium.com/v1/assets/2/endpoint**', (route) => route.fulfill({ status: 401, headers: { 'Access-Control-Allow-Origin': '*' }, body: 'Unauthorized' }))
+  await page.goto('/')
+  await page.getByRole('button', { name: /Cesium 互動式 3D 地球/ }).click()
+  await page.getByLabel('Cesium ion access token（選填）').fill('invalid-token')
+  await page.getByRole('button', { name: '載入地圖 ↗' }).click()
+  await expect(page.getByText('Cesium ion 圖資載入失敗，請檢查 token、資源權限或網路。')).toBeVisible({ timeout: 30000 })
+})

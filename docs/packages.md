@@ -2,7 +2,7 @@
 
 本文件介紹 `code/packages` 中的 pnpm workspace 套件。所有指令均從 `mono/code` 執行；首次使用先執行 `pnpm install`，啟動現有應用程式則執行 `pnpm dev`。下列新增相依套件的指令會修改 `package.json`：完成後請依 `code/AGENTS.md` 重新執行套件安全查核並更新 `docs/package.md`。
 
-`apps/web` 的單頁展示提供各套件的互動範例：查詢與翻譯預設讀取本機 JSON；WebSocket、MQTT 與 RabbitMQ 需要自行填入支援 WebSocket 的服務網址；MapTiler 需要 API key，Leaflet 圖磚來自 OpenStreetMap，Cesium 則以無底圖地球示範。地圖與通訊連線僅在使用者操作後啟動。
+`apps/web` 的單頁展示提供各套件的互動範例：查詢與翻譯預設讀取本機 JSON；WebSocket、MQTT 與 RabbitMQ 需要自行填入支援 WebSocket 的服務網址；MapTiler 需要 API key，Leaflet 圖磚來自 OpenStreetMap，Cesium 可輸入 ion access token 載入衛星底圖，或留空顯示純色地球。地圖與通訊連線僅在使用者操作後啟動。
 
 ## @repo/ui：共用元件、MUI 與 Tailwind CSS v4
 
@@ -264,14 +264,16 @@ define: { CESIUM_BASE_URL: JSON.stringify('/cesium/') },
 ```
 
 ```ts
-import { Viewer } from '@repo/map/cesium'
+import { ImageryLayer, IonImageryProvider, Viewer } from '@repo/map/cesium'
 import '@repo/map/cesium.css'
 
-const viewer = new Viewer('map')
+const accessToken = import.meta.env.VITE_CESIUM_ION_TOKEN
+const imagery = await IonImageryProvider.fromAssetId(2, { accessToken })
+const viewer = new Viewer('map', { baseLayer: new ImageryLayer(imagery), baseLayerPicker: false })
 // 不再使用時：viewer.destroy()
 ```
 
-Cesium 預設資源可能需要 Cesium ion 存取權杖；使用自訂圖資時請依資料供應商設定。地圖容器需要明確高度，並確認瀏覽器支援 WebGL。
+要顯示 Cesium ion 衛星底圖，請在 [Cesium ion](https://ion.cesium.com/tokens) 取得有權存取該圖資的 access token，並在網頁的 Cesium 欄位輸入。範例使用 ion 影像資產 `2`；不輸入 token 時只顯示純色地球。token 只保存在當前頁面記憶體，但瀏覽器使用的 token 並非秘密，請在 Cesium ion 限制可存取的資源與允許的網址。使用其他圖資時請依資料供應商設定；地圖容器需要明確高度，並確認瀏覽器支援 WebGL。
 
 ## @repo/i18n：多語系與遠端翻譯
 
