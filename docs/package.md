@@ -1,12 +1,46 @@
 # 套件安全查核
 
-查核日期：2026-12-02（台北時間）
+查核日期：2026-12-03（台北時間）
 
 完整歷程見 [套件更新與漏洞修補紀錄](./package-changelog.md)。
 
+## 本機 Snyk 重查與防護驗證：2026-12-03
+
+使用已登入的本機 Snyk CLI v1.1309.0，在 `code` 執行 `snyk test --all-projects --dev --fail-fast`。掃描 11 個專案（包含本機建置產物中的 `apps/web/dist/cesium/ThirdParty/Workers/package.json`），回報 **4 項中度、0 項高或嚴重問題**；其中 picomatch 和 Leaflet 各在兩個專案出現。執行狀態碼為 1，Snyk 查核未通過；工具資料庫仍將這些版本列為受影響。第一次本機嘗試收到 HTTP 400、未產生掃描結果，登入後重試得到上述結果。
+
+- `picomatch`：已使用 pnpm patchedDependencies 回補 [上游修正](https://github.com/micromatch/picomatch/commit/838c9d791cbd0e7c92e858f71ae38f6597416c09)，但版本號未變，Snyk 繼續回報。新增兩個版本的快速及一般解析測試，涵蓋 LF、CR、U+2028、U+2029、一般路徑及隱藏路徑；上游發布修補版本後應升級、移除補丁並重查。
+- `leaflet`：1.9.4 無官方修補版。既有 `createTextPopupContent` 以 `textContent` 處理不可信文字；新增實際開啟 Leaflet popup 的測試，確認惡意標籤被顯示為文字且一般文字正常。這是特定呼叫端的緩解措施；Leaflet 原始 HTML 字串介面仍可被誤用，須持續追蹤上游並對其他呼叫端採用純文字或可信的 HTML 清理方式。
+
+地圖套件測試、Jest 安全測試、地圖套件 ESLint 與型別檢查均通過；本次未變更套件版本。Snyk 未忽略任何問題，以上測試不代表掃描結果已清除。
+
+## Snyk 修補後 GitHub 重查：2026-12-03
+
+以目前的套件清單、lockfile 與補丁建立暫時掃描快照，使用 Snyk CLI v1.1309.0 的 `snyk test --all-projects --dev --fail-fast` 執行 [GitHub Actions 掃描](https://github.com/MaLynn901/mono/actions/runs/47018399505)。掃描 10 個專案，回報 **4 項中度問題、0 項高或嚴重問題**；4 項是以下 2 則公告在不同專案重複出現。由於仍有問題，Snyk 步驟以狀態碼 1 結束，未通過。
+
+| 公告 | 專案中的回報 | 處理狀態 |
+| --- | --- | --- |
+| [SNYK-JS-PICOMATCH-23050693](https://security.snyk.io/vuln/SNYK-JS-PICOMATCH-23050693) | 根專案及 `@repo/web` 各 1 項 | 已回補上游修正，但版本號仍為 2.3.2／4.0.7，Snyk 繼續標示；追蹤上游正式發版。 |
+| [SNYK-JS-LEAFLET-16427276](https://security.snyk.io/vuln/SNYK-JS-LEAFLET-16427276) | `@repo/web` 及 `@repo/map` 各 1 項 | Leaflet 1.9.4 尚無官方修補版；使用 `createTextPopupContent` 將不可信內容當作純文字顯示，直接使用 Leaflet HTML 字串 API 仍有風險。 |
+
+先前的 3 則 `uri-js` 公告在此次掃描結果中未再出現；目前 lockfile 將該相依替換為 `fast-uri` 4.2.4。掃描針對套件依賴，並未驗證應用程式原始碼或判斷補丁能否消除所有可利用路徑。暫時快照僅包含套件清單、lockfile 和補丁，並非完整應用程式；該快照的其他 CI 測試工作失敗，不能用來判斷目前工作目錄的測試結果。
+
+## 先前 Snyk 掃描紀錄：2026-12-03
+
+先前的 [Snyk CI 執行](https://github.com/MaLynn901/mono/actions/runs/47015829955)針對 PR #3 的 main 基礎提交掃描 9 個專案，回報 **6 項問題：1 項高、5 項中**。以下是 5 則不同公告；`picomatch` 在兩個專案各被回報一次。這是歷史結果，與下方 pnpm audit 採用不同公告資料，不能將兩者的計數直接合併。
+
+| 公告 | 嚴重程度與版本 | 相依路徑及建議 |
+| --- | --- | --- |
+| [SNYK-JS-PICOMATCH-23050693](https://security.snyk.io/vuln/SNYK-JS-PICOMATCH-23050693) | 中；2.3.2、4.0.7 | Jest → anymatch → picomatch；web → Vite → picomatch。已回補[上游修正](https://github.com/micromatch/picomatch/commit/838c9d791cbd0e7c92e858f71ae38f6597416c09)並驗證換行路徑與一般比對；版本號不變，Snyk 仍可能回報。追蹤正式版本後升級並移除補丁。 |
+| [SNYK-JS-URIJS-19963963](https://security.snyk.io/vuln/SNYK-JS-URIJS-19963963) | 高；uri-js 4.4.1 | 原路徑 ESLint → ajv → uri-js；已覆寫為 fast-uri 4.2.4，lockfile 不再包含 uri-js，此次重查未回報。 |
+| [SNYK-JS-URIJS-19963961](https://security.snyk.io/vuln/SNYK-JS-URIJS-19963961) | 中；uri-js 4.4.1 | 同上相依路徑；此次重查未回報。 |
+| [SNYK-JS-URIJS-20341609](https://security.snyk.io/vuln/SNYK-JS-URIJS-20341609) | 中；uri-js 4.4.1 | 同上相依路徑；此次重查未回報。 |
+| [SNYK-JS-LEAFLET-16427276](https://security.snyk.io/vuln/SNYK-JS-LEAFLET-16427276) | 中；leaflet 1.9.4 | `@repo/map` → leaflet；無官方修補版本。已提供 `createTextPopupContent` 以純文字顯示不可信內容，並將 web 範例改用它；直接使用 Leaflet 字串 API 仍有風險，須清理 HTML 或使用此 helper。 |
+
+`uri-js` 覆寫屬於跨套件替換：已驗證 ESLint 與 AJV 的相對 JSON Schema 參照，無法保證所有 URI 用法均相容；更新 ESLint 或 AJV 時應重新驗證並評估移除覆寫。Leaflet 的 helper 是呼叫端緩解措施，並未修補 Leaflet 本身。
+
 ## 範圍與結果
 
-查核 `code` workspace 的十個 `package.json`，並以 `pnpm-lock.yaml` 中實際解析的版本執行 `pnpm audit --json`（pnpm 9.6.0）。查核包含直接與傳遞相依套件；工具回報總計 780 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
+查核 `code` workspace 的十個 `package.json`，並以 `pnpm-lock.yaml` 中實際解析的版本執行 `pnpm audit --json`（pnpm 9.6.0）。查核包含直接與傳遞相依套件；工具回報總計 791 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
 
 | 嚴重程度 | 數量 |
 | --- | ---: |
@@ -16,7 +50,7 @@
 | High | 0 |
 | Critical | 0 |
 
-**評估：已知漏洞查核通過。** 以下保留前次公告與修補記錄。結果只反映查核當下的資料庫及 lockfile 版本，也不代表不存在未知漏洞或其他風險。
+**評估：pnpm audit 未回報漏洞。** Snyk 的公告與尚未完全解決的項目請見上節。結果只反映查核當下的資料庫及 lockfile 版本，也不代表不存在未知漏洞或其他風險。
 
 ## 已修補漏洞
 
@@ -75,6 +109,7 @@
 | @vitejs/plugin-react | 6.3.0 | 開發工具 |
 | typescript | 6.0.3 | 開發工具 |
 | vite | 8.4.1 | 開發及建置工具 |
+| vite-plugin-static-copy | 4.1.1 | Cesium 靜態資源 |
 | vitest | 5.1.2 | 自動化測試 |
 
 ## 後續維護

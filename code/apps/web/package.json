@@ -11,9 +11,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@repo/i18n": "workspace:^",
+    "@repo/map": "workspace:^",
+    "@repo/mqtt": "workspace:^",
     "@repo/query": "workspace:^",
+    "@repo/rabbitmq-mqtt": "workspace:^",
     "@repo/ui": "workspace:*",
     "@repo/validation": "workspace:^",
+    "@repo/websocket": "workspace:^",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
@@ -24,6 +29,7 @@
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
     "typescript": "~6.0.2",
-    "vite": "^8.3.0"
+    "vite": "^8.3.0",
+    "vite-plugin-static-copy": "^4.1.1"
   }
 }
