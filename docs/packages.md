@@ -2,6 +2,8 @@
 
 本文件介紹 `code/packages` 中的 pnpm workspace 套件。所有指令均從 `mono/code` 執行；首次使用先執行 `pnpm install`，啟動現有應用程式則執行 `pnpm dev`。下列新增相依套件的指令會修改 `package.json`：完成後請依 `code/AGENTS.md` 重新執行套件安全查核並更新 `docs/package.md`。
 
+`apps/web` 的單頁展示提供各套件的互動範例：查詢與翻譯預設讀取本機 JSON；WebSocket、MQTT 與 RabbitMQ 需要自行填入支援 WebSocket 的服務網址；MapTiler 需要 API key，Leaflet 圖磚來自 OpenStreetMap，Cesium 則以無底圖地球示範。地圖與通訊連線僅在使用者操作後啟動。
+
 ## @repo/ui：共用元件、MUI 與 Tailwind CSS v4
 
 `packages/ui` 目前匯出 `Button` 元件與 `@repo/ui/styles.css` 樣式入口。`Button` 使用 MUI 的 Button，預設為 `contained` 樣式；其他 MUI 元件目前沒有從 `@repo/ui` 匯出。若應用程式需要直接匯入其他 MUI 元件，應在該應用程式明確宣告相關相依套件。
@@ -209,16 +211,22 @@ pnpm --filter @repo/web add '@repo/map@workspace:*'
 
 ### Leaflet
 
+Leaflet 將傳入 popup 的字串視為 HTML。若內容來自使用者或其他不可信來源，請使用 `createTextPopupContent` 建立純文字節點：
+
 ```ts
-import { map, tileLayer } from '@repo/map/leaflet'
+import { circleMarker, createTextPopupContent, map, tileLayer } from '@repo/map/leaflet'
 import '@repo/map/leaflet.css'
 
 const leafletMap = map('map').setView([25.033, 121.5654], 13)
 tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
 }).addTo(leafletMap)
+const untrustedText = '<img src=x onerror=alert(1)>'
+circleMarker([25.033, 121.5654]).addTo(leafletMap).bindPopup(createTextPopupContent(untrustedText))
 // 不再使用時：leafletMap.remove()
 ```
+
+若需要顯示 HTML，必須先使用可信的 HTML 清理工具。這個 helper 不會改變 Leaflet 原有的字串 API；其他直接呼叫仍須自行處理。
 
 頁面需有 `<div id="map"></div>`，並設定容器高度；正式服務應遵守所使用圖磚供應商的使用政策。
 
@@ -264,6 +272,57 @@ const viewer = new Viewer('map')
 ```
 
 Cesium 預設資源可能需要 Cesium ion 存取權杖；使用自訂圖資時請依資料供應商設定。地圖容器需要明確高度，並確認瀏覽器支援 WebGL。
+
+## @repo/i18n：多語系與遠端翻譯
+
+```sh
+pnpm --filter @repo/web add '@repo/i18n@workspace:*'
+```
+
+先建立每個應用程式自己的 instance，再用 provider 提供給元件：
+
+```tsx
+import { createI18n, I18nextProvider, useTranslation } from '@repo/i18n'
+import { createRoot } from 'react-dom/client'
+
+const i18n = await createI18n({
+  lng: 'zh-TW',
+  fallbackLng: 'en',
+  resources: {
+    'zh-TW': { translation: { greeting: '你好' } },
+    en: { translation: { greeting: 'Hello' } },
+  },
+})
+
+function Greeting() {
+  const { t, i18n: instance } = useTranslation()
+  return <button onClick={() => void instance.changeLanguage('en')}>{t('greeting')}</button>
+}
+
+createRoot(document.getElementById('root')!).render(
+  <I18nextProvider i18n={i18n}><Greeting /></I18nextProvider>,
+)
+```
+
+需要時可從可信任的 JSON 端點手動載入或更新特定語言與 namespace：
+
+```ts
+import { refreshRemoteTranslations } from '@repo/i18n'
+
+try {
+  await refreshRemoteTranslations(i18n, {
+    url: 'https://example.com/locales/zh-TW.json',
+    language: 'zh-TW',
+    namespace: 'translation', // 預設值
+  })
+} catch (error) {
+  console.error('翻譯更新失敗，繼續使用現有文字', error)
+}
+```
+
+JSON 範例為 `{"greeting":"遠端更新的文字"}`；遠端必須允許瀏覽器跨來源請求（CORS）。請求使用 `cache: 'no-store'`，需由應用程式自行決定何時再次呼叫，並非自動輪詢。新的翻譯會深層合併並覆蓋同名 key；遠端刪除的 key 不會自動從現有資源移除。失敗或 JSON 不合法時保留原有翻譯，並拋出錯誤供呼叫端處理。相同 instance、語言與 namespace 的並行請求以較新發起的請求為準，較舊的請求會被拒絕。可傳入 `signal` 取消請求。
+
+僅載入可信任的翻譯來源；React 一般文字輸出會跳脫內容，但不要把不可信翻譯直接當作 HTML 插入頁面。套件未提供遠端翻譯編輯或寫回功能。
 
 ## 驗證變更
 

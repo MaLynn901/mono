@@ -5,7 +5,12 @@
   "pnpm": {
     "overrides": {
       "glob@<14.0.6": "14.0.6",
-      "minimatch@<11.0.8": "11.0.10"
+      "minimatch@<11.0.8": "11.0.10",
+      "uri-js@4.4.1": "npm:fast-uri@4.2.4"
+    },
+    "patchedDependencies": {
+      "picomatch@2.3.2": "patches/picomatch@2.3.2.patch",
+      "picomatch@4.0.7": "patches/picomatch@4.0.7.patch"
     }
   },
   "scripts": {
