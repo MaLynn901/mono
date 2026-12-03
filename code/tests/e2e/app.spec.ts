@@ -109,7 +109,7 @@ test('Cesium ion 使用輸入的 token 載入衛星底圖', async ({ page }) => 
   await page.route('https://tiles.example.test/**', (route) => route.fulfill({
     contentType: 'image/png',
     headers: { 'Access-Control-Allow-Origin': '*' },
-    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aZkAAAAASUVORK5CYII=', 'base64'),
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=', 'base64'),
   }))
   await page.goto('/')
   await page.getByRole('button', { name: /Cesium 互動式 3D 地球/ }).click()
