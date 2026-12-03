@@ -2,6 +2,37 @@
 
 本紀錄保留套件變更、查核與修補歷程；目前的完整相依版本與最新查核結果見 [套件安全查核報告](./package.md)。日期均為台北時間。過去的操作未逐項保存時間，因此不推測具體時分。
 
+## 2026-12-03：本機 Snyk 重查與防護驗證
+
+- 本機使用 Snyk CLI v1.1309.0 掃描 11 個專案（含 1 個本機建置產物），回報 4 項中度問題：picomatch 與 Leaflet 各重複出現在兩個專案。首次嘗試回傳 HTTP 400，登入後重試取得上述結果；查核未通過。
+- 兩套件目前皆無 Snyk 所列的官方修補版本；維持 picomatch 的上游回補以及 Leaflet 的純文字 popup 防護，未隱藏掃描警告，也未變更套件版本。
+- 擴充 picomatch 兩版本的快速／一般解析、各種換行字元和一般路徑測試；新增實際顯示 Leaflet popup 的惡意 HTML 與一般文字測試。地圖套件測試、Jest、地圖套件 ESLint 與型別檢查均通過。
+- 後續追蹤上游發布，升級後重新掃描；直接使用 Leaflet 字串 HTML API 的呼叫端仍需自行確保內容安全。
+
+## 2026-12-03：Snyk 修補後重查
+
+- [GitHub Actions 掃描](https://github.com/MaLynn901/mono/actions/runs/47018399505)以修補後的套件清單、lockfile 與補丁為範圍，掃描 10 個專案，回報 4 項中度問題，分別是 picomatch 與 Leaflet 各在兩個專案出現。Snyk 步驟因發現問題而失敗。
+- `uri-js` 的 3 則先前公告未再出現。picomatch 即使已回補上游補丁仍被標示；Leaflet 尚無官方修補版，應使用已新增的純文字 popup helper。追蹤兩者上游修補版本。
+- 掃描快照不是完整工作目錄，其 CI 測試工作失敗不代表目前完整應用程式的測試結果；實際測試結果見下方修補紀錄。
+
+## 2026-12-03：處理 Snyk 相依套件漏洞
+
+- 將 `picomatch` 2.3.2 與 4.0.7 回補上游 globstar 換行修正，透過 pnpm patchedDependencies 套用，新增兩版本的攻擊字串與一般匹配測試；上游發版後應升級並移除補丁。套件版本號不變，Snyk 可能仍然回報。
+- 將 AJV 使用的 `uri-js` 4.4.1 覆寫為 `fast-uri` 4.2.4；lockfile 已無 uri-js。驗證 ESLint 與相對 JSON Schema 參照，其他 URI 用法仍須留意相容性；後續應追蹤上游更新並評估移除覆寫。
+- Leaflet 1.9.4 無官方修補版，新增純文字 popup helper 與 XSS 字串測試，web 範例已使用；Leaflet 原始字串 API 仍可能將不可信內容解析為 HTML。
+- 更新 lockfile 並執行 `pnpm audit --json`：791 個相依套件、各嚴重程度均為 0；Snyk 資料庫不同，重查結果見上節。
+- **驗證**：隔離副本以 frozen lockfile 安裝後執行 workspace Vitest、Jest（含新增安全測試）、ESLint、TypeScript 型別檢查與建置，均通過；替換 `uri-js` 後再次通過測試、ESLint、型別檢查及建置。建置仍提示部分輸出檔案大於 500 kB。
+
+## 2026-12-03：web 套件實作展示
+
+- `apps/web` 加入 `@repo/i18n`、`@repo/map`、`@repo/mqtt`、`@repo/rabbitmq-mqtt` 與 `@repo/websocket` workspace 相依，展示各套件功能。
+- 新增開發工具 `vite-plugin-static-copy` 4.1.1，以供應 Cesium 所需資源。執行 `pnpm audit --json` 回報 791 個相依套件，各嚴重程度均為 0。
+
+## 2026-12-02：新增 i18n 與遠端翻譯更新
+
+- 新增 `@repo/i18n`，使用 i18next 27.2.10 與 react-i18next 18.0.3；支援本地翻譯、語言切換及從遠端 JSON 手動重新整理翻譯。
+- `pnpm audit --json` 回報 780 個相依套件、各嚴重程度均為 0；測試涵蓋語言切換、React 更新、遠端失敗保留文字及並行請求順序。
+
 ## 2026-12-02：修補 glob 與 minimatch 漏洞
 
 - **背景**：加入 Jest 與其 Babel 工具後，`pnpm audit` 回報 6 項中度漏洞，涉及 `glob`、`minimatch` 的 4 則公告；受影響套件經 Jest／babel-jest 的傳遞相依鏈引入。
