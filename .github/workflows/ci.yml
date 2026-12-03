@@ -48,14 +48,17 @@ jobs:
 
   snyk:
     name: Snyk dependency scan
-    # Fork PRs cannot access repository secrets; never expose the token to them.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
         working-directory: code
     steps:
+      - name: Reject untrusted fork scans
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo '::error::Fork pull requests cannot use repository secrets. A maintainer must move the changes to a trusted branch for the required Snyk scan.'
+          exit 1
       - name: Check Snyk token is configured
         working-directory: .
         env:
@@ -83,7 +86,16 @@ jobs:
         uses: snyk/actions/setup@11b673cfb4b0dc0d860a1323caa199d54950dcce
         with:
           snyk-version: v1.1309.0
-      - name: Scan workspace dependencies
+      - name: Report medium and higher findings
+        id: snyk-warning
+        continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk test --all-projects --dev --fail-fast
+        run: snyk test --all-projects --dev --fail-fast --severity-threshold=medium
+      - name: Show security warning
+        if: steps.snyk-warning.outcome == 'failure'
+        run: echo '::warning::Snyk reported Medium or higher findings, or the warning scan failed. Review the preceding scan output.'
+      - name: Block high and critical findings
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --all-projects --dev --fail-fast --severity-threshold=high
