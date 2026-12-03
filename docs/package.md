@@ -4,6 +4,20 @@
 
 完整歷程見 [套件更新與漏洞修補紀錄](./package-changelog.md)。
 
+## Snyk 掃描紀錄：2026-12-03
+
+獨立的 [Snyk CI 執行](https://github.com/MaLynn901/mono/actions/runs/47015829955)針對 PR #3 的 main 基礎提交掃描 9 個專案，回報 **6 項問題：1 項高、5 項中**。以下是 5 則不同公告；`picomatch` 在兩個專案各被回報一次。這是 Snyk 的結果，與下方 pnpm audit 採用不同公告資料，不能將兩者的計數直接合併；尚未對目前本機的未提交變更執行 Snyk 掃描。
+
+| 公告 | 嚴重程度與版本 | 相依路徑及建議 |
+| --- | --- | --- |
+| [SNYK-JS-PICOMATCH-23050693](https://security.snyk.io/vuln/SNYK-JS-PICOMATCH-23050693) | 中；2.3.2、4.0.7 | Jest → anymatch → picomatch；web → Vite → picomatch。Snyk 稱修正已進上游但尚未發版；追蹤發版並更新，避免依賴不可信檔名的 glob 排除規則做安全判斷。 |
+| [SNYK-JS-URIJS-19963963](https://security.snyk.io/vuln/SNYK-JS-URIJS-19963963) | 高；uri-js 4.4.1 | ESLint → ajv → uri-js。Snyk 稱尚無修補版本；避免將不可信 URI 用於相關解析流程，追蹤上游修補與依賴更新。 |
+| [SNYK-JS-URIJS-19963961](https://security.snyk.io/vuln/SNYK-JS-URIJS-19963961) | 中；uri-js 4.4.1 | 同上相依路徑；Snyk 稱尚無修補版本。避免以受影響的解碼結果單獨作為安全判斷，並追蹤上游修補。 |
+| [SNYK-JS-URIJS-20341609](https://security.snyk.io/vuln/SNYK-JS-URIJS-20341609) | 中；uri-js 4.4.1 | 同上相依路徑；Snyk 稱尚無修補版本。避免不可信或格式不正確的 mailto URI 進入解析流程，並追蹤上游修補。 |
+| [SNYK-JS-LEAFLET-16427276](https://security.snyk.io/vuln/SNYK-JS-LEAFLET-16427276) | 中；leaflet 1.9.4 | `@repo/map` → leaflet。Snyk 稱尚無修補版本；不可信的 popup 內容應使用 `textContent` 建立 DOM 節點，或先以可靠的 HTML 清理工具處理。 |
+
+目前只根據 Snyk 的相依路徑與公告提供建議，尚未完成各問題的實際可利用性評估；不應將其視為已修補。
+
 ## 範圍與結果
 
 查核 `code` workspace 的九個 `package.json`，並以 `pnpm-lock.yaml` 中實際解析的版本執行 `pnpm audit --json`（pnpm 9.6.0）。查核包含直接與傳遞相依套件；工具回報總計 776 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
