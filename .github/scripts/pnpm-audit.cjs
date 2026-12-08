@@ -1,4 +1,4 @@
-const { spawnSync } = require('node:child_process');
+const { readFileSync } = require('node:fs');
 
 function evaluateAudit({ status, stdout, stderr, error }) {
   if (error || status === null) return { ok: false, kind: 'error', message: `無法執行 pnpm audit: ${error?.message || '程序異常結束'}` };
@@ -20,11 +20,18 @@ function evaluateAudit({ status, stdout, stderr, error }) {
 }
 
 if (require.main === module) {
-  const result = spawnSync('pnpm', ['audit', '--json'], { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
+  let result;
+  try {
+    const status = Number(process.argv[4]);
+    if (!Number.isInteger(status) || status < 0 || !process.argv[4]) throw new Error('缺少有效結束狀態');
+    result = { stdout: readFileSync(process.argv[2], 'utf8'), stderr: readFileSync(process.argv[3], 'utf8'), status };
+  } catch (error) { result = { error, status: null }; }
   const outcome = evaluateAudit(result);
   if (result.stdout) process.stdout.write(result.stdout + '\n');
   if (result.stderr) process.stderr.write(result.stderr + '\n');
-  const prefix = outcome.kind === 'warning' ? '::warning::' : outcome.ok ? '' : '::error::';
+  let prefix = '';
+  if (outcome.kind === 'warning') prefix = '::warning::';
+  else if (!outcome.ok) prefix = '::error::';
   console.log(prefix + outcome.message.replace(/[\r\n]/g, ' '));
   if (!outcome.ok) process.exitCode = 1;
 }

@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           version: 9.6.0
       - uses: actions/setup-node@v7
@@ -25,7 +25,12 @@ jobs:
         run: node --test .github/scripts/pnpm-audit.test.cjs
       - name: Audit locked dependencies
         working-directory: code
-        run: node ../.github/scripts/pnpm-audit.cjs
+        run: |
+          set +e
+          pnpm audit --json > "$RUNNER_TEMP/pnpm-audit.json" 2> "$RUNNER_TEMP/pnpm-audit.err"
+          audit_status=$?
+          set -e
+          node ../.github/scripts/pnpm-audit.cjs "$RUNNER_TEMP/pnpm-audit.json" "$RUNNER_TEMP/pnpm-audit.err" "$audit_status"
 
   checks:
     name: Tests, lint, types and build

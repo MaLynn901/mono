@@ -8,7 +8,7 @@ GitHub Actions 工作流程位於 `mono/.github/workflows/ci.yml`，以 `mono` �
 
 獨立的 `pnpm dependency audit` 工作在 push、pull request 及手動執行時，於 `code` 執行 `pnpm audit --json`，以 lockfile 查核 workspace 的直接與傳遞依賴，包含開發依賴；使用設定的 npm registry 漏洞資料，與 Snyk 資料庫不同。執行結果在工作日誌中：Moderate 顯示 GitHub 警戒且不阻擋，High／Critical 使工作失敗；網路、registry、執行失敗或結果格式異常亦使工作失敗並與漏洞結果區分。Info／Low 不阻擋，但仍應評估。工作會先測試結果處理邏輯。
 
-本機可在 `code` 執行 `node ../.github/scripts/pnpm-audit.cjs`；此檢查不自動修改文件。`package.json` 變更仍須依 `code/AGENTS.md` 查核並更新 `docs/package.md`。工作失敗不等同於發現漏洞：應先看結束狀態、輸出及網路錯誤。此工作尚未設為 main 分支保護的必要檢查，若要阻擋合併須在 GitHub 分支保護另外加入 `pnpm dependency audit`。
+本機可在 `code` 執行 `pnpm audit --json`；此檢查不自動修改文件。`package.json` 變更仍須依 `code/AGENTS.md` 查核並更新 `docs/package.md`。工作失敗不等同於發現漏洞：應先看結束狀態、輸出及網路錯誤。此工作尚未設為 main 分支保護的必要檢查，若要阻擋合併須在 GitHub 分支保護另外加入 `pnpm dependency audit`。
 
 本機可在 `code` 目錄執行相同的指令；首次使用 Playwright 前需執行 `pnpm exec playwright install chromium`，接著執行 `pnpm test:e2e`。只有將 `mono` 作為 Git 倉庫根目錄並推送到啟用 Actions 的 GitHub 倉庫後，GitHub 才會執行此工作流程；若倉庫根目錄不同，需將 `.github/workflows` 放到實際根目錄並調整 `code` 路徑。這個流程不會修改套件安全報告。
 
