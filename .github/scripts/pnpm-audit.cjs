@@ -1,17 +1,17 @@
 const { readFileSync } = require('node:fs');
 
-function evaluateAudit({ status, stdout, stderr, error }) {
-  if (error || status === null) return { ok: false, kind: 'error', message: `無法執行 pnpm audit: ${error?.message || '程序異常結束'}` };
+function evaluateAudit({ status, stdout, error }) {
+  if (error || status === null) return { ok: false, kind: 'error', message: '無法讀取 pnpm audit 結果或程序異常結束' };
   let report;
-  try { report = JSON.parse(stdout); } catch { return { ok: false, kind: 'error', message: `pnpm audit 未回傳有效 JSON（狀態 ${status}）：${stderr || stdout}` }; }
+  try { report = JSON.parse(stdout); } catch { return { ok: false, kind: 'error', message: `pnpm audit 未回傳有效 JSON（狀態 ${status}）；請檢查 registry、網路與工具` }; }
   const counts = report?.metadata?.vulnerabilities;
   const levels = ['info', 'low', 'moderate', 'high', 'critical'];
   if (report.error || !counts || levels.some(level => !Number.isSafeInteger(counts[level]) || counts[level] < 0)) {
-    return { ok: false, kind: 'error', message: `pnpm audit 回傳錯誤或不完整結果：${JSON.stringify(report.error || report)}` };
+    return { ok: false, kind: 'error', message: 'pnpm audit 回傳錯誤或不完整結果；請檢查 registry、網路與工具' };
   }
   const total = levels.reduce((sum, level) => sum + counts[level], 0);
   if ((status !== 0 && status !== 1) || (status === 1 && total === 0) || (status === 0 && total > 0)) {
-    return { ok: false, kind: 'error', message: `pnpm audit 的結束狀態 ${status} 與結果不一致：${stderr}` };
+    return { ok: false, kind: 'error', message: `pnpm audit 的結束狀態 ${status} 與結果不一致` };
   }
   const summary = levels.map(level => `${level}: ${counts[level]}`).join(', ');
   if (counts.high || counts.critical) return { ok: false, kind: 'vulnerability', message: `發現 High／Critical 漏洞：${summary}` };
@@ -22,13 +22,11 @@ function evaluateAudit({ status, stdout, stderr, error }) {
 if (require.main === module) {
   let result;
   try {
-    const status = Number(process.argv[4]);
-    if (!Number.isInteger(status) || status < 0 || !process.argv[4]) throw new Error('缺少有效結束狀態');
-    result = { stdout: readFileSync(process.argv[2], 'utf8'), stderr: readFileSync(process.argv[3], 'utf8'), status };
+    const status = Number(process.argv[2]);
+    if (!Number.isInteger(status) || status < 0 || !process.argv[2]) throw new Error('缺少有效結束狀態');
+    result = { stdout: readFileSync(0, 'utf8'), status };
   } catch (error) { result = { error, status: null }; }
   const outcome = evaluateAudit(result);
-  if (result.stdout) process.stdout.write(result.stdout + '\n');
-  if (result.stderr) process.stderr.write(result.stderr + '\n');
   let prefix = '';
   if (outcome.kind === 'warning') prefix = '::warning::';
   else if (!outcome.ok) prefix = '::error::';

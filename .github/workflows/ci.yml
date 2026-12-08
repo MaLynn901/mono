@@ -30,7 +30,7 @@ jobs:
           pnpm audit --json > "$RUNNER_TEMP/pnpm-audit.json" 2> "$RUNNER_TEMP/pnpm-audit.err"
           audit_status=$?
           set -e
-          node ../.github/scripts/pnpm-audit.cjs "$RUNNER_TEMP/pnpm-audit.json" "$RUNNER_TEMP/pnpm-audit.err" "$audit_status"
+          node ../.github/scripts/pnpm-audit.cjs "$audit_status" < "$RUNNER_TEMP/pnpm-audit.json"
 
   checks:
     name: Tests, lint, types and build
