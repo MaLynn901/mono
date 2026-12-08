@@ -27,9 +27,8 @@ jobs:
         working-directory: code
         run: |
           set +e
-          # TEST ONLY: malformed output simulates a registry error; revert before merge.
-          printf '%s\n' 'simulated registry error' > "$RUNNER_TEMP/pnpm-audit.json"
-          audit_status=1
+          pnpm audit --json > "$RUNNER_TEMP/pnpm-audit.json" 2> "$RUNNER_TEMP/pnpm-audit.err"
+          audit_status=$?
           set -e
           node ../.github/scripts/pnpm-audit.cjs "$audit_status" < "$RUNNER_TEMP/pnpm-audit.json"
 
