@@ -7,6 +7,8 @@
 - [修補前 Snyk CI](https://github.com/MaLynn901/mono/actions/runs/47977369047)在 `jsdom@31.0.1 → undici@8.14.0` 回報 3 項 Critical、8 項 High 和 3 項 Medium；來源為測試環境，未確認應用程式可利用路徑。
 - 將 `jsdom>undici` 覆寫為 `^8.14.1`，更新 lockfile 至 8.14.1；此版本符合 jsdom 原宣告範圍。修補與公告詳見 [套件安全查核報告](./package.md)。
 - 修補後 `pnpm audit --json` 查核 791 個相依套件，未回報漏洞；Snyk 及 CI 重查結果見 [PR #6](https://github.com/MaLynn901/mono/pull/6)。更新 jsdom 時應評估是否仍需保留覆寫。
+- [Snyk 重查](https://github.com/MaLynn901/mono/actions/runs/47978237768)未再回報 undici，高與嚴重項目均為 0；剩餘 6 項 Medium（picomatch、Leaflet、protobufjs 各出現兩次）只發出警告。protobufjs 公告目前無修補版，後續措施見安全查核報告。
+- 本機 workspace 測試、Jest、ESLint、型別檢查及建置通過；瀏覽器測試由 GitHub CI 驗證。
 
 ## 2026-12-03：本機 Snyk 重查與防護驗證
 

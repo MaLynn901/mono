@@ -10,6 +10,12 @@ pnpm audit 查核日期：2026-12-08（台北時間）
 
 已將 `jsdom>undici` 限定為 `^8.14.1`，lockfile 解析至 8.14.1，符合 jsdom 原本的 `^8.12.3` 範圍及上述 Snyk 公告的修補版本；將來更新 jsdom 時應評估移除覆寫。修補後 `pnpm audit --json` 回報 791 個相依套件、各嚴重程度均為 0；Snyk 重查與各項 CI 結果以 [PR #6](https://github.com/MaLynn901/mono/pull/6) 最新執行為準。Snyk 與 pnpm 使用不同的漏洞資料，不能以 pnpm 的結果取代 Snyk 驗證。
 
+[修補後 GitHub Snyk 重查](https://github.com/MaLynn901/mono/actions/runs/47978237768)未再回報 undici，回報 **0 Critical、0 High、6 Medium**；6 項為以下 3 則公告各在不同專案出現 2 次。Medium 警戒步驟發出警告，High／Critical 阻擋步驟通過。
+
+- [picomatch](https://security.snyk.io/vuln/SNYK-JS-PICOMATCH-23050693)：已回補上游修正，版本號未變，Snyk 仍回報；持續追蹤正式修補版本。
+- [Leaflet](https://security.snyk.io/vuln/SNYK-JS-LEAFLET-16427276)：使用純文字 popup helper 緩解不可信文字的風險；持續追蹤官方修補。
+- [protobufjs](https://security.snyk.io/vuln/SNYK-JS-PROTOBUFJS-23786811)：`@repo/map → cesium → @cesium/engine → protobufjs@8.8.1`；公告稱目前沒有修補版。應避免使用不可信 JSON descriptor，追蹤上游修補並升級；尚未確認本專案存在該公告的可利用路徑。
+
 ## 本機 Snyk 重查與防護驗證：2026-12-03
 
 使用已登入的本機 Snyk CLI v1.1309.0，在 `code` 執行 `snyk test --all-projects --dev --fail-fast`。掃描 11 個專案（包含本機建置產物中的 `apps/web/dist/cesium/ThirdParty/Workers/package.json`），回報 **4 項中度、0 項高或嚴重問題**；其中 picomatch 和 Leaflet 各在兩個專案出現。執行狀態碼為 1，Snyk 查核未通過；工具資料庫仍將這些版本列為受影響。第一次本機嘗試收到 HTTP 400、未產生掃描結果，登入後重試得到上述結果。
