@@ -66,7 +66,7 @@ CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 l
 
 ## 範圍與結果
 
-2026-12-08 更新 `cesium` 後以 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本。查核包含直接與傳遞相依套件；工具回報總計 811 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
+2026-12-08 更新 `i18next` 後以 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本。查核包含直接與傳遞相依套件；工具回報總計 811 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
 
 | 嚴重程度 | 數量 |
 | --- | ---: |
@@ -116,7 +116,7 @@ CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 l
 | eslint-plugin-react-refresh | 0.5.8 | React Refresh 規則 |
 | globals | 17.15.0 | ESLint 全域變數設定 |
 | jsdom | 31.0.1 | 測試用 DOM 環境 |
-| i18next | 27.2.10 | 國際化 |
+| i18next | 27.2.11 | 國際化 |
 | jest | 30.5.2 | 單元測試執行器 |
 | leaflet | 1.9.4 | 2D 地圖 |
 | mqtt | 5.17.0 | MQTT 客戶端 |
