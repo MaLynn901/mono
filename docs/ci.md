@@ -26,6 +26,8 @@ GitHub 的 dependency graph、Dependabot alerts 與安全更新已啟用，可�
 
 Dependabot PR 不會自動合併。審查者需確認更新的 package.json 與 pnpm-lock.yaml 一致、CI 與 CodeQL 狀態，以及依專案指引在 package.json 變更後執行 `pnpm audit --json` 並更新 `docs/package.md`；目前這些報告更新不是由 Dependabot 自動完成。重設 Snyk 掃描時，應考量 Dependabot 觸發的工作流程無法使用一般 Actions secrets；不得透過執行未受信任程式碼的 `pull_request_target` 繞過限制。
 
+通知由各使用者的 GitHub 設定決定。要接收本倉庫的安全警報，至倉庫頁面選擇 **Watch → Custom → Security alerts**（或 **All Activity**），再到 [個人通知設定](https://github.com/settings/notifications) 的 Dependabot alerts 區域選擇 GitHub 收件匣、電子郵件或摘要。查閱及接收警報也取決於帳號的倉庫權限；不要假定所有人都會收到通知。通知條件與頻率可能依嚴重程度及設定不同，既有警報或公告更新不一定觸發新通知，維護者仍應定期檢視倉庫的 Dependabot 頁面。詳見 [GitHub 安全通知說明](https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-security-notifications)及 [Dependabot 通知設定](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/configure-dependabot-notifications)。
+
 ## Snyk 相依套件掃描（暫停前）
 
 CI 的獨立 `Snyk dependency scan` 工作使用 Snyk Open Source，檢查 pnpm workspace 的正式與開發相依套件。第一步以 `--severity-threshold=medium` 顯示 Medium 以上的問題；若發現問題或警戒掃描失敗，會顯示警告並繼續。第二步以 `--severity-threshold=high` 作為必要檢查：發現 High 或 Critical 漏洞，或掃描發生錯誤時，工作會失敗並阻擋合併。兩次掃描均使用 `--all-projects --dev --fail-fast`；Medium 並未修補或忽略，仍應依 `docs/package.md` 追蹤。
