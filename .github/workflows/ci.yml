@@ -139,11 +139,11 @@ jobs:
         continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk test --all-projects --dev --fail-fast --severity-threshold=medium
+        run: snyk test --all-projects --dev --fail-fast --severity-threshold=medium --remote-repo-url=https://github.com/MaLynn901/mono
       - name: Show security warning
         if: steps.snyk-warning.outcome == 'failure'
         run: echo '::warning::Snyk reported Medium or higher findings, or the warning scan failed. Review the preceding scan output.'
       - name: Block high and critical findings
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk test --all-projects --dev --fail-fast --severity-threshold=high
+        run: snyk test --all-projects --dev --fail-fast --severity-threshold=high --remote-repo-url=https://github.com/MaLynn901/mono
