@@ -4,6 +4,8 @@ pnpm audit 查核日期：2026-12-08（台北時間）
 
 完整歷程見 [套件更新與漏洞修補紀錄](./package-changelog.md)。
 
+CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 lockfile，Moderate 顯示警戒、High／Critical 或工具失敗使工作失敗。它使用的資料與 Snyk 不同，不能視為 Snyk 重查；詳細操作見 [CI 說明](./ci.md)，追蹤與修補流程見 [修補管理](./patch-management.md)。此工作不自動更新本報告。
+
 ## undici 漏洞修補：2026-12-08
 
 [PR #6 修補前的 Snyk 掃描](https://github.com/MaLynn901/mono/actions/runs/47977369047)在 `jsdom@31.0.1 → undici@8.14.0` 回報 3 項 Critical、8 項 High 及 3 項 Medium；例如 [TLS 憑證驗證公告](https://security.snyk.io/vuln/SNYK-JS-UNDICI-23775807)與[跨來源驗證公告](https://security.snyk.io/vuln/SNYK-JS-UNDICI-23775810)。此路徑由開發測試環境引入，並未確認應用程式中可利用的呼叫路徑。
