@@ -14,6 +14,12 @@ GitHub Actions 工作流程位於 `mono/.github/workflows/ci.yml`，以 `mono` �
 
 恢復時先確認額度、公開倉庫辨識及安全設定，透過 PR 恢復兩項工作並確認掃描與原本測試通過，最後將 `Snyk dependency scan`、`Snyk Code scan` 重新設為 `main` 必要檢查並核對結果。若測試失敗或額度未恢復，應調查並回報，不要以跳過的工作取代實際掃描。
 
+## Dependabot
+
+GitHub 的 dependency graph、Dependabot alerts 與安全更新已啟用，可在倉庫的 **Security and quality → Dependabot** 查看警報；GitHub 會視是否有可行修補版本嘗試提出安全更新 PR。`.github/dependabot.yml` 另設定每週一台北時間 10:00 檢查版本更新：`npm` 指向包含 `pnpm-workspace.yaml` 與共用 lockfile 的 `/code` workspace 根目錄，`github-actions` 指向 `/`。各生態系一般版本更新 PR 上限為 5；安全更新不受此限制。排程不保證每次均會產生 PR，實際狀態和錯誤請查看 GitHub 的 Dependabot 更新紀錄。
+
+Dependabot PR 不會自動合併。審查者需確認更新的 package.json 與 pnpm-lock.yaml 一致、CI 與 CodeQL 狀態，以及依專案指引在 package.json 變更後執行 `pnpm audit --json` 並更新 `docs/package.md`；目前這些報告更新不是由 Dependabot 自動完成。重設 Snyk 掃描時，應考量 Dependabot 觸發的工作流程無法使用一般 Actions secrets；不得透過執行未受信任程式碼的 `pull_request_target` 繞過限制。
+
 ## Snyk 相依套件掃描（暫停前）
 
 CI 的獨立 `Snyk dependency scan` 工作使用 Snyk Open Source，檢查 pnpm workspace 的正式與開發相依套件。第一步以 `--severity-threshold=medium` 顯示 Medium 以上的問題；若發現問題或警戒掃描失敗，會顯示警告並繼續。第二步以 `--severity-threshold=high` 作為必要檢查：發現 High 或 Critical 漏洞，或掃描發生錯誤時，工作會失敗並阻擋合併。兩次掃描均使用 `--all-projects --dev --fail-fast`；Medium 並未修補或忽略，仍應依 `docs/package.md` 追蹤。
