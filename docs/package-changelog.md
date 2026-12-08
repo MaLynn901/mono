@@ -1,5 +1,10 @@
 # 套件更新與漏洞修補紀錄
 
+## 2026-12-08：更新 Cesium
+
+- 根據 Dependabot PR #18，將 `cesium` 從 1.148.0 更新至 1.148.1，並同步 lockfile；確認安裝後的解析版本。
+- pnpm 9.6.0 `pnpm audit --json` 回報 811 個相依套件，各嚴重程度均為 0；Snyk 依使用者要求暫停，未執行重查。更新後完整測試結果以 PR CI 為準。
+
 ## 2026-12-08：更新 Babel TypeScript preset
 
 - 根據 Dependabot PR #17，將 `@babel/preset-typescript` 從 7.29.16 更新至 7.29.17，並同步 lockfile；重新安裝後確認解析版本。

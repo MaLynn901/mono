@@ -66,7 +66,7 @@ CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 l
 
 ## 範圍與結果
 
-2026-12-08 更新 `@babel/preset-typescript` 後以 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本。查核包含直接與傳遞相依套件；工具回報總計 811 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
+2026-12-08 更新 `cesium` 後以 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本。查核包含直接與傳遞相依套件；工具回報總計 811 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
 
 | 嚴重程度 | 數量 |
 | --- | ---: |
@@ -110,7 +110,7 @@ CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 l
 | @tailwindcss/vite | 4.3.5 | Tailwind Vite 插件 |
 | @tanstack/react-query | 5.108.4 | 非同步資料管理 |
 | eslint | 10.16.0 | 程式碼檢查 |
-| cesium | 1.148.0 | 3D 地球與地圖 |
+| cesium | 1.148.1 | 3D 地球與地圖 |
 | babel-jest | 30.5.2 | Jest 程式轉換 |
 | eslint-plugin-react-hooks | 7.1.1 | React Hooks 規則 |
 | eslint-plugin-react-refresh | 0.5.8 | React Refresh 規則 |
