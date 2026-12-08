@@ -171,8 +171,8 @@ importers:
         specifier: ^1.9.23
         version: 1.9.23
       cesium:
-        specifier: ^1.148.0
-        version: 1.148.0
+        specifier: ^1.148.1
+        version: 1.148.1
       leaflet:
         specifier: ^1.9.4
         version: 1.9.4
@@ -929,23 +929,23 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@cesium/core@0.1.2':
-    resolution: {integrity: sha512-D0DJltEyjgpxjzDgq7ZyijCzIm8NGiDdpxw8x8oNeoos9mBnLXTJaE+Cr0wmqt5QKeBcU1VrOP5CN+vlei7bfQ==}
+  '@cesium/core@0.1.3':
+    resolution: {integrity: sha512-CyOJgqArKz0dWgnzgWs61IZB1rwVVHo/ygSgFJl5JQrXP5axm4xeAsSCRVvDK0a7CCCUQc4T6mZPCqhsPBkOgA==}
     engines: {node: '>=22.17.0'}
 
-  '@cesium/engine@26.6.0':
-    resolution: {integrity: sha512-03ObynVAIfGv4fgLazmR36FwpAtTcQY67egzalVYmDhCztr/U1ZeNrtP4VHNMENOjOGUVjhZo9pM/65IbX2ywg==}
+  '@cesium/engine@26.7.0':
+    resolution: {integrity: sha512-oQqDKHdjcIJElVP53Caz6PSDIt4+Npj1BA/aKI2GDT9CUDy8a3V6xuLlkWKQe80gdp7TLAwcLaKjcYge+RR8rQ==}
     engines: {node: '>=22.17.0'}
 
-  '@cesium/gltf@0.2.0':
-    resolution: {integrity: sha512-/WDBMNIMAX4kqyigZppYBq8R93MvrxT5OIBs8eEFeKRShAsbmkVyyWPiwItoTfo1QttP6zbO//EVOTBCIUfasA==}
+  '@cesium/gltf@0.2.1':
+    resolution: {integrity: sha512-canqJAP3gSfOFFNEp3jQ7cETeJmmJO5GTOOBuiShb+T0OfIDrwq8YlHpt8WQwVEjyCUTKju3QuJ4tMunbtvyOA==}
     engines: {node: '>=22.17.0'}
 
   '@cesium/wasm-splats@0.1.0-alpha.2':
     resolution: {integrity: sha512-t9pMkknv31hhIbLpMa8yPvmqfpvs5UkUjgqlQv9SeO8VerCXOYnyP8/486BDaFrztM0A7FMbRjsXtNeKvqQghA==}
 
-  '@cesium/widgets@16.3.2':
-    resolution: {integrity: sha512-eHVVbWF8EDvZDyyMuE+9YV0yU9VJ4Xxb3BHSM6Eh7fhZ+Uhq/b9HRLhfN1DBdApvUJ8aiEfDMi3ykfOgJD7wgA==}
+  '@cesium/widgets@16.3.3':
+    resolution: {integrity: sha512-JU2dtuFbK/QASpz7S7+AEHefAJAS/ZdxFMI8Cd4Sy37+n/zi1O0mSraogEjZry0f3sE01GmnQvX9tNgVHgHXsg==}
     engines: {node: '>=22.17.0'}
 
   '@emotion/babel-plugin@11.13.5':
@@ -2180,8 +2180,8 @@ packages:
   caniuse-lite@1.0.30001829:
     resolution: {integrity: sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==}
 
-  cesium@1.148.0:
-    resolution: {integrity: sha512-El9m6AiCq0IZ5aFN5JqBq5utG5lIkErLzhEZPZBXzR1u4uHfrdQ8Eq4Sp+qayX26YY2DakWpsN24AX3Evhui7w==}
+  cesium@1.148.1:
+    resolution: {integrity: sha512-Lvx3l9KRI6QiPf8E/lkL869a/JzfjOVNeTEtmaqPsOo2Z2jXKets8LrsASCP5D9NgiFa0MCKKOQYGSgbRzWN3g==}
     engines: {node: '>=22.0.0'}
 
   chai@6.3.0:
@@ -2321,8 +2321,8 @@ packages:
   dom-helpers@5.2.1:
     resolution: {integrity: sha512-nRCa7CK3VTrM2NmGkIy4cbK7IZlgBE/PYMn55rrXefr5xXDP0LdtfPnblFDoVdcAfslJ7or6iqAUnx0CCGIWQA==}
 
-  dompurify@3.5.0:
-    resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==}
+  dompurify@3.5.1:
+    resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
 
   draco3d@1.5.9:
     resolution: {integrity: sha512-MqC0eAfW5gPATGY3GABIyFWpHwdDGAyewTdek5R/e+mhI9ZDUMKb2mTDkTMUW0+Vm7an+ThEMUop3+svS72Uug==}
@@ -4798,23 +4798,23 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@cesium/core@0.1.2':
+  '@cesium/core@0.1.3':
     dependencies:
       earcut: 3.0.2
       mersenne-twister: 1.1.0
       urijs: 1.19.11
 
-  '@cesium/engine@26.6.0':
+  '@cesium/engine@26.7.0':
     dependencies:
-      '@cesium/core': 0.1.2
-      '@cesium/gltf': 0.2.0
+      '@cesium/core': 0.1.3
+      '@cesium/gltf': 0.2.1
       '@cesium/wasm-splats': 0.1.0-alpha.2
       '@spz-loader/core': 0.3.1
       '@tweenjs/tween.js': 25.0.0
       '@zip.js/zip.js': 2.25.1
       autolinker: 4.1.5
       bitmap-sdf: 1.0.4
-      dompurify: 3.5.0
+      dompurify: 3.5.1
       draco3d: 1.5.9
       grapheme-splitter: 1.0.4
       jsep: 1.6.0
@@ -4829,16 +4829,16 @@ snapshots:
       topojson-client: 3.1.0
       urijs: 1.19.11
 
-  '@cesium/gltf@0.2.0':
+  '@cesium/gltf@0.2.1':
     dependencies:
-      '@cesium/core': 0.1.2
+      '@cesium/core': 0.1.3
 
   '@cesium/wasm-splats@0.1.0-alpha.2': {}
 
-  '@cesium/widgets@16.3.2':
+  '@cesium/widgets@16.3.3':
     dependencies:
-      '@cesium/core': 0.1.2
-      '@cesium/engine': 26.6.0
+      '@cesium/core': 0.1.3
+      '@cesium/engine': 26.7.0
       nosleep.js: 0.12.0
 
   '@emotion/babel-plugin@11.13.5':
@@ -6112,12 +6112,12 @@ snapshots:
 
   caniuse-lite@1.0.30001829: {}
 
-  cesium@1.148.0:
+  cesium@1.148.1:
     dependencies:
-      '@cesium/core': 0.1.2
-      '@cesium/engine': 26.6.0
-      '@cesium/gltf': 0.2.0
-      '@cesium/widgets': 16.3.2
+      '@cesium/core': 0.1.3
+      '@cesium/engine': 26.7.0
+      '@cesium/gltf': 0.2.1
+      '@cesium/widgets': 16.3.3
       protobufjs: 8.8.1
 
   chai@6.3.0: {}
@@ -6242,7 +6242,7 @@ snapshots:
       '@babel/runtime': 7.29.16
       csstype: 3.2.4
 
-  dompurify@3.5.0:
+  dompurify@3.5.1:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
