@@ -27,8 +27,9 @@ jobs:
         working-directory: code
         run: |
           set +e
-          pnpm audit --json > "$RUNNER_TEMP/pnpm-audit.json" 2> "$RUNNER_TEMP/pnpm-audit.err"
-          audit_status=$?
+          # TEST ONLY: synthetic High result verifies branch protection; revert before merge.
+          printf '%s\n' '{"metadata":{"vulnerabilities":{"info":0,"low":0,"moderate":0,"high":1,"critical":0}}}' > "$RUNNER_TEMP/pnpm-audit.json"
+          audit_status=1
           set -e
           node ../.github/scripts/pnpm-audit.cjs "$audit_status" < "$RUNNER_TEMP/pnpm-audit.json"
 
