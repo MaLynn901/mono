@@ -147,3 +147,49 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: snyk test --all-projects --dev --fail-fast --severity-threshold=high --remote-repo-url=https://github.com/MaLynn901/mono
+
+  snyk-code:
+    name: Snyk Code scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - name: Reject untrusted fork scans
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo '::error::Fork pull requests cannot use repository secrets. A maintainer must move the changes to a trusted branch for the Snyk Code scan.'
+          exit 1
+      - name: Check Snyk token is configured
+        working-directory: .
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo '::error::Set the repository secret SNYK_TOKEN before running the Snyk Code scan.'
+            exit 1
+          fi
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.22.2
+      - name: Install Snyk CLI
+        uses: snyk/actions/setup@11b673cfb4b0dc0d860a1323caa199d54950dcce
+        with:
+          snyk-version: v1.1309.0
+      - name: Report medium and higher findings
+        id: snyk-code-warning
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk code test --org=malynn901 --remote-repo-url=https://github.com/MaLynn901/mono --severity-threshold=medium
+      - name: Show security warning
+        if: steps.snyk-code-warning.outcome == 'failure'
+        run: echo '::warning::Snyk Code reported Medium or higher findings, or the warning scan failed. Review the preceding scan output.'
+      - name: Block high findings
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk code test --org=malynn901 --remote-repo-url=https://github.com/MaLynn901/mono --severity-threshold=high
