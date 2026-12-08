@@ -6,9 +6,15 @@ GitHub Actions 工作流程位於 `mono/.github/workflows/ci.yml`，以 `mono` �
 
 本機可在 `code` 目錄執行相同的指令；首次使用 Playwright 前需執行 `pnpm exec playwright install chromium`，接著執行 `pnpm test:e2e`。只有將 `mono` 作為 Git 倉庫根目錄並推送到啟用 Actions 的 GitHub 倉庫後，GitHub 才會執行此工作流程；若倉庫根目錄不同，需將 `.github/workflows` 放到實際根目錄並調整 `code` 路徑。這個流程不會修改套件安全報告。
 
-`main` 受到分支保護：變更需透過 pull request，並通過「Tests, lint, types and build」及「Snyk dependency scan」檢查，且分支須與 `main` 保持最新。保護規則同樣適用於管理員。
+`main` 受到分支保護：變更需透過 pull request，並通過「Tests, lint, types and build」檢查，且分支須與 `main` 保持最新。保護規則同樣適用於管理員。Snyk 相關必要檢查暫停期間不適用，恢復時須重新設定。
 
-## Snyk 相依套件掃描
+## Snyk 暫停與恢復
+
+依使用者決定，GitHub Actions 的 Snyk 依賴與 Snyk Code 工作暫時移除，預計 2027-01-03（台北時間）確認 Snyk 額度及整合狀態後再恢復，並非自動保證當日額度重置。暫停期間 CI 不提供 Snyk 套件或原始碼掃描；這不會停用 Snyk 網站的 GitHub 整合或刪除既有 secret。以下保留原設定供恢復參考，工作流程可以從本次暫停前的 Git 歷史還原。
+
+恢復時先確認額度、公開倉庫辨識及安全設定，透過 PR 恢復兩項工作並確認掃描與原本測試通過，最後將 `Snyk dependency scan`、`Snyk Code scan` 重新設為 `main` 必要檢查並核對結果。若測試失敗或額度未恢復，應調查並回報，不要以跳過的工作取代實際掃描。
+
+## Snyk 相依套件掃描（暫停前）
 
 CI 的獨立 `Snyk dependency scan` 工作使用 Snyk Open Source，檢查 pnpm workspace 的正式與開發相依套件。第一步以 `--severity-threshold=medium` 顯示 Medium 以上的問題；若發現問題或警戒掃描失敗，會顯示警告並繼續。第二步以 `--severity-threshold=high` 作為必要檢查：發現 High 或 Critical 漏洞，或掃描發生錯誤時，工作會失敗並阻擋合併。兩次掃描均使用 `--all-projects --dev --fail-fast`；Medium 並未修補或忽略，仍應依 `docs/package.md` 追蹤。
 
@@ -18,7 +24,7 @@ CI 的獨立 `Snyk dependency scan` 工作使用 Snyk Open Source，檢查 pnpm 
 
 此工作只執行依賴漏洞掃描，不會上傳 Snyk 監控快照，也不會自動更新 `docs/package.md`。套件變更後仍依專案規範執行 pnpm 安全查核並更新文件。Snyk CLI 與官方 setup action 已固定版本；需要定期評估升級。
 
-## Snyk Code 原始碼掃描
+## Snyk Code 原始碼掃描（暫停前）
 
 `Snyk Code scan` 在 `code` 目錄分析原始碼，使用組織 `malynn901`、既有 `SNYK_TOKEN` 與公開倉庫網址。Medium 以上結果供警戒檢視，High 問題或阻擋掃描執行錯誤會使工作失敗；Snyk Code 的嚴重程度不包含 Critical。兩次掃描各自執行，可能影響組織測試使用量；公開倉庫的計數方式與私人測試額度以 Snyk 實際紀錄為準。來自 fork 的 PR 無法取得 secret，需由維護者轉移至可信分支。此工作與 Snyk Open Source 依賴掃描是獨立的；是否列為 main 的必要檢查由 GitHub 分支保護另行設定。
 
