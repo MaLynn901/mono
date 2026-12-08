@@ -9,6 +9,29 @@ permissions:
   contents: read
 
 jobs:
+  dependency-audit:
+    name: pnpm dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 9.6.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.22.2
+      - name: Test audit result handling
+        run: node --test .github/scripts/pnpm-audit.test.cjs
+      - name: Audit locked dependencies
+        working-directory: code
+        run: |
+          set +e
+          pnpm audit --json > "$RUNNER_TEMP/pnpm-audit.json" 2> "$RUNNER_TEMP/pnpm-audit.err"
+          audit_status=$?
+          set -e
+          node ../.github/scripts/pnpm-audit.cjs "$audit_status" < "$RUNNER_TEMP/pnpm-audit.json"
+
   checks:
     name: Tests, lint, types and build
     runs-on: ubuntu-latest
