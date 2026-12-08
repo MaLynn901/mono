@@ -6,9 +6,9 @@ pnpm audit 查核日期：2026-12-08（台北時間）
 
 CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 lockfile，Moderate 顯示警戒、High／Critical 或工具失敗使工作失敗。它使用的資料與 Snyk 不同，不能視為 Snyk 重查；詳細操作見 [CI 說明](./ci.md)，追蹤與修補流程見 [修補管理](./patch-management.md)。此工作不自動更新本報告。
 
-## 待合併的 Dependabot 更新查核：2026-12-08
+## Dependabot 更新查核快照：2026-12-08
 
-以下各 PR 以當時 main 為基礎分別套用變更後的 lockfile，執行 pnpm 9.6.0 `pnpm audit --json`；各嚴重程度均為 0。這些是互相獨立、尚未合併的快照，不代表多個更新合併後的結果；PR 更新或合併後須重新查核、確認直接版本並更新本報告與更新紀錄。各 PR 的套件測試、ESLint、型別檢查、建置和 CodeQL 當時皆通過，Snyk GitHub 整合因私人額度用盡取消，並未完成掃描。
+以下各 PR 以當時 main 為基礎分別套用變更後的 lockfile，執行 pnpm 9.6.0 `pnpm audit --json`；各嚴重程度均為 0。這些是互相獨立、查核時尚未合併的快照，不代表多個更新合併後的結果；PR 更新或合併後須重新查核、確認直接版本並更新本報告與更新紀錄。各 PR 的套件測試、ESLint、型別檢查、建置和 CodeQL 當時皆通過，Snyk GitHub 整合因私人額度用盡取消，並未完成掃描。
 
 | PR | 更新 | 查核時 PR commit |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 l
 
 ## 範圍與結果
 
-2026-12-08 以修補後的 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本。查核包含直接與傳遞相依套件；工具回報總計 791 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
+2026-12-08 更新 `@babel/preset-typescript` 後以 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本。查核包含直接與傳遞相依套件；工具回報總計 811 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
 
 | 嚴重程度 | 數量 |
 | --- | ---: |
@@ -98,7 +98,7 @@ CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 l
 | @eslint/js | 10.0.1 | ESLint 規則 |
 | @babel/core | 7.29.16 | Jest TypeScript 轉換 |
 | @babel/preset-env | 7.29.14 | Jest JavaScript 轉換 |
-| @babel/preset-typescript | 7.29.16 | Jest TypeScript 轉換 |
+| @babel/preset-typescript | 7.29.17 | Jest TypeScript 轉換 |
 | @playwright/test | 1.65.2 | 瀏覽器測試 |
 | @testing-library/dom | 10.4.2 | DOM 測試 |
 | @testing-library/react | 16.3.3 | React 元件測試 |
