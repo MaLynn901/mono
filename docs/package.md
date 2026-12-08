@@ -66,7 +66,7 @@ CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 l
 
 ## 範圍與結果
 
-2026-12-08 更新 `@babel/preset-env` 後以 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本。查核包含直接與傳遞相依套件；工具回報總計 806 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
+2026-12-08 更新 `@babel/core` 後以 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本。查核包含直接與傳遞相依套件；工具回報總計 798 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
 
 | 嚴重程度 | 數量 |
 | --- | ---: |
@@ -96,7 +96,7 @@ CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 l
 | 套件 | 版本 | 用途 |
 | --- | --- | --- |
 | @eslint/js | 10.0.1 | ESLint 規則 |
-| @babel/core | 7.29.16 | Jest TypeScript 轉換 |
+| @babel/core | 7.29.17 | Jest TypeScript 轉換 |
 | @babel/preset-env | 7.29.17 | Jest JavaScript 轉換 |
 | @babel/preset-typescript | 7.29.17 | Jest TypeScript 轉換 |
 | @playwright/test | 1.65.2 | 瀏覽器測試 |
