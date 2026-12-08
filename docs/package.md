@@ -6,9 +6,9 @@ pnpm audit 查核日期：2026-12-08（台北時間）
 
 CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 lockfile，Moderate 顯示警戒、High／Critical 或工具失敗使工作失敗。它使用的資料與 Snyk 不同，不能視為 Snyk 重查；詳細操作見 [CI 說明](./ci.md)，追蹤與修補流程見 [修補管理](./patch-management.md)。此工作不自動更新本報告。
 
-## 待合併的 Dependabot 更新查核：2026-12-08
+## Dependabot 更新查核快照：2026-12-08
 
-以下各 PR 以當時 main 為基礎分別套用變更後的 lockfile，執行 pnpm 9.6.0 `pnpm audit --json`；各嚴重程度均為 0。這些是互相獨立、尚未合併的快照，不代表多個更新合併後的結果；PR 更新或合併後須重新查核、確認直接版本並更新本報告與更新紀錄。各 PR 的套件測試、ESLint、型別檢查、建置和 CodeQL 當時皆通過，Snyk GitHub 整合因私人額度用盡取消，並未完成掃描。
+以下各 PR 以當時 main 為基礎分別套用變更後的 lockfile，執行 pnpm 9.6.0 `pnpm audit --json`；各嚴重程度均為 0。這些是互相獨立、查核時尚未合併的快照，不代表多個更新合併後的結果；PR 更新或合併後須重新查核、確認直接版本並更新本報告與更新紀錄。各 PR 的套件測試、ESLint、型別檢查、建置和 CodeQL 當時皆通過，Snyk GitHub 整合因私人額度用盡取消，並未完成掃描。
 
 | PR | 更新 | 查核時 PR commit |
 | --- | --- | --- |
