@@ -1,8 +1,20 @@
 # 套件安全查核
 
-查核日期：2026-12-03（台北時間）
+pnpm audit 查核日期：2026-12-08（台北時間）
 
 完整歷程見 [套件更新與漏洞修補紀錄](./package-changelog.md)。
+
+## undici 漏洞修補：2026-12-08
+
+[PR #6 修補前的 Snyk 掃描](https://github.com/MaLynn901/mono/actions/runs/47977369047)在 `jsdom@31.0.1 → undici@8.14.0` 回報 3 項 Critical、8 項 High 及 3 項 Medium；例如 [TLS 憑證驗證公告](https://security.snyk.io/vuln/SNYK-JS-UNDICI-23775807)與[跨來源驗證公告](https://security.snyk.io/vuln/SNYK-JS-UNDICI-23775810)。此路徑由開發測試環境引入，並未確認應用程式中可利用的呼叫路徑。
+
+已將 `jsdom>undici` 限定為 `^8.14.1`，lockfile 解析至 8.14.1，符合 jsdom 原本的 `^8.12.3` 範圍及上述 Snyk 公告的修補版本；將來更新 jsdom 時應評估移除覆寫。修補後 `pnpm audit --json` 回報 791 個相依套件、各嚴重程度均為 0；Snyk 重查與各項 CI 結果以 [PR #6](https://github.com/MaLynn901/mono/pull/6) 最新執行為準。Snyk 與 pnpm 使用不同的漏洞資料，不能以 pnpm 的結果取代 Snyk 驗證。
+
+[修補後 GitHub Snyk 重查](https://github.com/MaLynn901/mono/actions/runs/47978237768)未再回報 undici，回報 **0 Critical、0 High、6 Medium**；6 項為以下 3 則公告各在不同專案出現 2 次。Medium 警戒步驟發出警告，High／Critical 阻擋步驟通過。
+
+- [picomatch](https://security.snyk.io/vuln/SNYK-JS-PICOMATCH-23050693)：已回補上游修正，版本號未變，Snyk 仍回報；持續追蹤正式修補版本。
+- [Leaflet](https://security.snyk.io/vuln/SNYK-JS-LEAFLET-16427276)：使用純文字 popup helper 緩解不可信文字的風險；持續追蹤官方修補。
+- [protobufjs](https://security.snyk.io/vuln/SNYK-JS-PROTOBUFJS-23786811)：`@repo/map → cesium → @cesium/engine → protobufjs@8.8.1`；公告稱目前沒有修補版。應避免使用不可信 JSON descriptor，追蹤上游修補並升級；尚未確認本專案存在該公告的可利用路徑。
 
 ## 本機 Snyk 重查與防護驗證：2026-12-03
 
@@ -40,7 +52,7 @@
 
 ## 範圍與結果
 
-查核 `code` workspace 的十個 `package.json`，並以 `pnpm-lock.yaml` 中實際解析的版本執行 `pnpm audit --json`（pnpm 9.6.0）。查核包含直接與傳遞相依套件；工具回報總計 791 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
+2026-12-08 以修補後的 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本。查核包含直接與傳遞相依套件；工具回報總計 791 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
 
 | 嚴重程度 | 數量 |
 | --- | ---: |

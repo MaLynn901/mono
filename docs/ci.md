@@ -17,3 +17,11 @@ CI 的獨立 `Snyk dependency scan` 工作使用 Snyk Open Source，檢查 pnpm 
 掃描工作在 push、手動執行及同倉庫 pull request 執行。來自 fork 的 pull request 無法取得倉庫密鑰，Snyk 工作會在 checkout 或使用密鑰前明確失敗；維護者需先審查，再將變更移至可信的同倉庫分支執行必要掃描。不可在有密鑰的 `pull_request_target` 工作中執行未信任的 PR 程式碼。每次工作執行兩次掃描，可能增加 Snyk 免費方案額度使用；請參考 [Snyk 測試計數說明](https://docs.snyk.io/snyk-data-and-governance/what-counts-as-a-test)。
 
 此工作只執行依賴漏洞掃描，不會上傳 Snyk 監控快照，也不會自動更新 `docs/package.md`。套件變更後仍依專案規範執行 pnpm 安全查核並更新文件。Snyk CLI 與官方 setup action 已固定版本；需要定期評估升級。
+
+## 密碼學資產清單（CBOM）
+
+CI 的 `Generate cryptography inventory` 工作在 push、pull request 與手動執行時，使用固定版本 `@cyclonedx/cdxgen` 12.9.3 掃描 `code`，以 CycloneDX 1.6 產生 `cbom.json`，並上傳為 `cbom-cyclonedx` artifact，保留 30 天。可從 GitHub Actions 對應執行頁面的 Artifacts 下載；若 GitHub 或倉庫的保留政策較短，實際期限以其設定為準。
+
+工具評估：根據 [cdxgen 官方文件](https://github.com/cdxgen/cdxgen#generate-cryptography-bill-of-materials-cbom)，它支援從 JavaScript／TypeScript 中部分 `node:crypto`、WebCrypto 與 JWT 用法推導演算法，並能輸出 CycloneDX；[CBOMkit Action](https://github.com/cbomkit/cbomkit-action#supported-languages-and-libraries) 目前未列出 JavaScript／TypeScript 支援。cdxgen 的來源偵測是有限的靜態分析，可能漏掉動態演算法、第三方套件內部、原生模組、執行時協商的 TLS 或外部服務。它不會證明系統沒有加密，也不是漏洞掃描或完整 SBOM。
+
+工作在產生正式清單前，於 runner 暫存目錄執行 Node.js 與 WebCrypto 的 SHA-256 偵測測試；測試資料不納入實際清單。工具以 `--no-install-deps` 執行，不安裝或執行專案相依套件；掃描僅限 checkout 中的 `code`，沒有另行建立含依賴的執行環境。即使 `components` 為空，仍可能有未被辨識的加密用法。工具本身固定頂層版本，其傳遞相依依 npm 解析；升級前應重新驗證測試與輸出。artifact 可能包含專案路徑等中繼資料，分享前應檢查內容。
