@@ -41,6 +41,7 @@ test('IndexedDB 範例在重新載入後仍可讀取並刪除筆記', async ({ p
   await page.getByRole('button', { name: '讀取筆記' }).click()
   await expect(page.getByLabel('本機筆記')).toHaveValue('持久化範例')
   await page.getByRole('button', { name: '刪除筆記' }).click()
+  await expect(page.getByText('已刪除儲存的內容', { exact: false })).toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: '讀取筆記' }).click()
   await expect(page.getByText('沒有儲存的內容', { exact: false })).toBeVisible()
