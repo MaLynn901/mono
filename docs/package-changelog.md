@@ -2,6 +2,12 @@
 
 本紀錄保留套件變更、查核與修補歷程；目前的完整相依版本與最新查核結果見 [套件安全查核報告](./package.md)。日期均為台北時間。過去的操作未逐項保存時間，因此不推測具體時分。
 
+## 2026-12-08：修補 undici 傳遞相依漏洞
+
+- [修補前 Snyk CI](https://github.com/MaLynn901/mono/actions/runs/47977369047)在 `jsdom@31.0.1 → undici@8.14.0` 回報 3 項 Critical、8 項 High 和 3 項 Medium；來源為測試環境，未確認應用程式可利用路徑。
+- 將 `jsdom>undici` 覆寫為 `^8.14.1`，更新 lockfile 至 8.14.1；此版本符合 jsdom 原宣告範圍。修補與公告詳見 [套件安全查核報告](./package.md)。
+- 修補後 `pnpm audit --json` 查核 791 個相依套件，未回報漏洞；Snyk 及 CI 重查結果見 [PR #6](https://github.com/MaLynn901/mono/pull/6)。更新 jsdom 時應評估是否仍需保留覆寫。
+
 ## 2026-12-03：本機 Snyk 重查與防護驗證
 
 - 本機使用 Snyk CLI v1.1309.0 掃描 11 個專案（含 1 個本機建置產物），回報 4 項中度問題：picomatch 與 Leaflet 各重複出現在兩個專案。首次嘗試回傳 HTTP 400，登入後重試取得上述結果；查核未通過。
