@@ -27,8 +27,8 @@ jobs:
         working-directory: code
         run: |
           set +e
-          # TEST ONLY: synthetic High result verifies branch protection; revert before merge.
-          printf '%s\n' '{"metadata":{"vulnerabilities":{"info":0,"low":0,"moderate":0,"high":1,"critical":0}}}' > "$RUNNER_TEMP/pnpm-audit.json"
+          # TEST ONLY: synthetic Moderate result verifies the warning; revert before merge.
+          printf '%s\n' '{"metadata":{"vulnerabilities":{"info":0,"low":0,"moderate":1,"high":0,"critical":0}}}' > "$RUNNER_TEMP/pnpm-audit.json"
           audit_status=1
           set -e
           node ../.github/scripts/pnpm-audit.cjs "$audit_status" < "$RUNNER_TEMP/pnpm-audit.json"
