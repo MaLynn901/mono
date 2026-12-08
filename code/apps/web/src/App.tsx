@@ -6,6 +6,7 @@ import { z } from '@repo/validation'
 import { refreshRemoteTranslations, useTranslation } from '@repo/i18n'
 import { Connections } from './Connections'
 import { Maps } from './Maps'
+import { IndexedDBDemo } from './IndexedDBDemo'
 
 const emailSchema = z.email()
 const dataSchema = z.object({ status: z.string(), source: z.string() })
@@ -84,7 +85,8 @@ export function App() {
         <div className="grid"><article className="card"><div className="card-head"><span className="icon peach">↗</span><span className="index">01</span></div><div className="tags"><span>UI</span><span>MUI + TAILWIND</span></div><h3>互動元件</h3><p className="card-desc">共用按鈕搭配樣式，建立一致的操作體驗。</p><div className="demo-body"><Button onClick={() => setCount((value) => value + 1)}>已點擊 {count} 次</Button><p className="hint">點擊按鈕，更新上方計數。</p></div></article>
           <article className="card"><div className="card-head"><span className="icon mint">⌁</span><span className="index">02</span></div><div className="tags"><span>QUERY</span><span>VALIDATION</span></div><h3>資料查詢</h3><p className="card-desc">用 Query 管理非同步資料，並以 Zod 驗證回應。</p><QueryDemo /></article>
           <article className="card"><div className="card-head"><span className="icon lilac">✓</span><span className="index">03</span></div><div className="tags"><span>VALIDATION</span><span>ZOD</span></div><h3>資料驗證</h3><p className="card-desc">在資料送出之前，先確認格式是否正確。</p><ValidationDemo /></article>
-          <article className="card"><div className="card-head"><span className="icon lemon">文</span><span className="index">04</span></div><div className="tags"><span>I18N</span><span>REMOTE JSON</span></div><h3>多語系翻譯</h3><p className="card-desc">切換語言，或載入翻譯 JSON 更新內容。</p><I18nDemo /></article></div></section>
+          <article className="card"><div className="card-head"><span className="icon lemon">文</span><span className="index">04</span></div><div className="tags"><span>I18N</span><span>REMOTE JSON</span></div><h3>多語系翻譯</h3><p className="card-desc">切換語言，或載入翻譯 JSON 更新內容。</p><I18nDemo /></article>
+          <article className="card"><div className="card-head"><span className="icon mint">▣</span><span className="index">05</span></div><div className="tags"><span>INDEXEDDB</span><span>LOCAL</span></div><h3>瀏覽器儲存</h3><p className="card-desc">將筆記保存在此瀏覽器，重新載入後仍可讀取。</p><IndexedDBDemo /></article></div></section>
       <Connections />
       <Maps />
     </main>
