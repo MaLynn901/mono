@@ -16,7 +16,7 @@ GitHub Actions 工作流程位於 `mono/.github/workflows/ci.yml`，以 `mono` �
 
 ## Snyk 暫停與恢復
 
-依使用者決定，GitHub Actions 的 Snyk 依賴與 Snyk Code 工作暫時移除，預計 2027-01-03（台北時間）確認 Snyk 額度及整合狀態後再恢復，並非自動保證當日額度重置。暫停期間 CI 不提供 Snyk 套件或原始碼掃描；這不會停用 Snyk 網站的 GitHub 整合或刪除既有 secret。以下保留原設定供恢復參考，工作流程可以從本次暫停前的 Git 歷史還原。
+依使用者決定，GitHub Actions 的 Snyk 依賴與 Snyk Code 工作暫時移除，預計 2027-01-03（台北時間）確認 Snyk 額度及整合狀態後再恢復，並非自動保證當日額度重置。暫停期間 CI 不提供 Snyk 套件或原始碼掃描；GitHub 整合與既有 secret 保留。Snyk 上 mono 的 10 個匯入專案各以 Custom Disabled 暫停 PR 測試；map 專案的定期測試頁面顯示因額度用盡暫停至 2027-01-03。恢復時要逐一將這些專案的 PR 測試設回繼承整合設定，並確認定期測試已恢復；歷史檢查錯誤不會因此自動改為成功。以下保留原設定供恢復參考，工作流程可以從本次暫停前的 Git 歷史還原。
 
 恢復時先確認額度、公開倉庫辨識及安全設定，透過 PR 恢復兩項工作並確認掃描與原本測試通過，最後將 `Snyk dependency scan`、`Snyk Code scan` 重新設為 `main` 必要檢查並核對結果。若測試失敗或額度未恢復，應調查並回報，不要以跳過的工作取代實際掃描。
 
