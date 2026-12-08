@@ -14,7 +14,7 @@ CI 的獨立 `Snyk dependency scan` 工作使用 Snyk Open Source，檢查 pnpm 
 
 啟用前，請在 Snyk 帳號設定取得 API token，然後到 GitHub 倉庫的 **Settings → Secrets and variables → Actions → New repository secret**，名稱填 `SNYK_TOKEN`，值填 Snyk token。不要將 token 貼入程式碼、文件或 pull request。未設定 token 時，Snyk 工作會明確失敗並提示設定。
 
-掃描工作在 push、手動執行及同倉庫 pull request 執行。來自 fork 的 pull request 無法取得倉庫密鑰，Snyk 工作會在 checkout 或使用密鑰前明確失敗；維護者需先審查，再將變更移至可信的同倉庫分支執行必要掃描。不可在有密鑰的 `pull_request_target` 工作中執行未信任的 PR 程式碼。每次工作執行兩次掃描，可能增加 Snyk 免費方案額度使用；請參考 [Snyk 測試計數說明](https://docs.snyk.io/snyk-data-and-governance/what-counts-as-a-test)。
+掃描工作在 push、手動執行及同倉庫 pull request 執行。來自 fork 的 pull request 無法取得倉庫密鑰，Snyk 工作會在 checkout 或使用密鑰前明確失敗；維護者需先審查，再將變更移至可信的同倉庫分支執行必要掃描。不可在有密鑰的 `pull_request_target` 工作中執行未信任的 PR 程式碼。兩次掃描皆以 `--remote-repo-url` 明確指定公開的 `https://github.com/MaLynn901/mono`，以提供 Snyk 辨識來源所需的資訊。Snyk 表示公開倉庫的測試不受私人測試限額限制；實際歸類仍需透過組織 Usage 觀察或向 Snyk 確認，若倉庫改為私人或轉移，應同步修改設定。請參考 [Snyk CLI 文件](https://docs.snyk.io/developer-tools/snyk-cli/getting-started-with-the-snyk-cli)及 [測試計數說明](https://docs.snyk.io/snyk-data-and-governance/what-counts-as-a-test)。
 
 此工作只執行依賴漏洞掃描，不會上傳 Snyk 監控快照，也不會自動更新 `docs/package.md`。套件變更後仍依專案規範執行 pnpm 安全查核並更新文件。Snyk CLI 與官方 setup action 已固定版本；需要定期評估升級。
 
