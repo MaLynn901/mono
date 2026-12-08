@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@repo/i18n": "workspace:^",
+    "@repo/indexeddb": "workspace:^",
     "@repo/map": "workspace:^",
     "@repo/mqtt": "workspace:^",
     "@repo/query": "workspace:^",

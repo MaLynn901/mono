@@ -1,5 +1,11 @@
 # 套件更新與漏洞修補紀錄
 
+## 2026-12-08：新增 IndexedDB 共用套件
+
+- 新增 `@repo/indexeddb`，以 `idb` 8.0.4 提供 IndexedDB Promise API；新增 `fake-indexeddb` 6.2.9 作為開發測試相依，web 加入 workspace 套件與筆記範例。
+- 更新 `pnpm-lock.yaml` 並執行 `pnpm audit --json`：801 個相依套件，各嚴重程度均為 0。Snyk 依既定安排暫停，未執行 Snyk 重查；既有 Snyk 風險持續追蹤。
+- 本機 workspace Vitest、Jest、ESLint、型別檢查及建置均通過；Playwright 11 項通過，含筆記重新載入後讀取與刪除。原 Playwright 啟動流程遇到既有 Vite 開發程序鎖定，故重用該程序執行瀏覽器測試；未停止既有服務。
+
 ## 2026-12-08：更新 Babel core
 
 - 根據 Dependabot PR #21，將 `@babel/core` 從 7.29.16 更新至 7.29.17，並同步 lockfile；確認安裝後的解析版本。

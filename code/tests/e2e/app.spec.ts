@@ -32,6 +32,20 @@ test('查詢、驗證與多語系範例可互動', async ({ page }) => {
   await expect(page.getByText('Hello from the updated translation')).toBeVisible()
 })
 
+test('IndexedDB 範例在重新載入後仍可讀取並刪除筆記', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('本機筆記').fill('持久化範例')
+  await page.getByRole('button', { name: '儲存筆記' }).click()
+  await expect(page.getByText('已儲存至瀏覽器', { exact: false })).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: '讀取筆記' }).click()
+  await expect(page.getByLabel('本機筆記')).toHaveValue('持久化範例')
+  await page.getByRole('button', { name: '刪除筆記' }).click()
+  await page.reload()
+  await page.getByRole('button', { name: '讀取筆記' }).click()
+  await expect(page.getByText('沒有儲存的內容', { exact: false })).toBeVisible()
+})
+
 test('連線與地圖範例不會自動連接外部服務', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('尚未連線')).toHaveCount(3)

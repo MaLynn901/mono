@@ -2,7 +2,7 @@
 
 本文件介紹 `code/packages` 中的 pnpm workspace 套件。所有指令均從 `mono/code` 執行；首次使用先執行 `pnpm install`，啟動現有應用程式則執行 `pnpm dev`。下列新增相依套件的指令會修改 `package.json`：完成後請依 `code/AGENTS.md` 重新執行套件安全查核並更新 `docs/package.md`。
 
-`apps/web` 的單頁展示提供各套件的互動範例：查詢與翻譯預設讀取本機 JSON；WebSocket、MQTT 與 RabbitMQ 需要自行填入支援 WebSocket 的服務網址；MapTiler 需要 API key，Leaflet 圖磚來自 OpenStreetMap，Cesium 可輸入 ion access token 載入衛星底圖，或留空顯示純色地球。地圖與通訊連線僅在使用者操作後啟動。
+`apps/web` 的單頁展示提供各套件的互動範例：查詢與翻譯預設讀取本機 JSON，IndexedDB 範例將筆記儲存在瀏覽器；WebSocket、MQTT 與 RabbitMQ 需要自行填入支援 WebSocket 的服務網址；MapTiler 需要 API key，Leaflet 圖磚來自 OpenStreetMap，Cesium 可輸入 ion access token 載入衛星底圖，或留空顯示純色地球。地圖與通訊連線僅在使用者操作後啟動。
 
 ## @repo/ui：共用元件、MUI 與 Tailwind CSS v4
 
@@ -100,6 +100,41 @@ export function Message() {
 ```
 
 專案目前沒有提供上述 API；範例需搭配自己的服務使用。其他 TanStack Query API 尚未由 `@repo/query` 匯出。
+
+## @repo/indexeddb：瀏覽器 IndexedDB
+
+`packages/indexeddb` 透過 [idb](https://github.com/jakearchibald/idb) 匯出 Promise 形式的 IndexedDB API 和 TypeScript 型別。資料儲存在使用者瀏覽器的同源空間，不會自動同步至伺服器或其他裝置；使用者清除網站資料、瀏覽器的儲存政策或配額限制都可能影響資料。不要將密碼、token 等敏感資訊放入此範例。`apps/web` 的「瀏覽器儲存」卡片可寫入、讀取及刪除一則本機筆記。
+
+其他 workspace 可執行 `pnpm --filter <應用程式套件名稱> add '@repo/indexeddb@workspace:*'`。以下範例可自行指定資料庫名稱、版本、資料表及資料結構：
+
+```ts
+import { openDB, type DBSchema, type IDBPDatabase } from '@repo/indexeddb'
+
+interface NotesDB extends DBSchema {
+  notes: { key: string; value: { id: string; text: string } }
+}
+
+const db: IDBPDatabase<NotesDB> = await openDB<NotesDB>('my-notes', 1, {
+  upgrade(database) {
+    database.createObjectStore('notes', { keyPath: 'id' })
+  },
+  blocking() {
+    // 其他分頁要求升級時，關閉此連線以避免阻擋升級。
+    db.close()
+  },
+})
+
+try {
+  await db.put('notes', { id: 'welcome', text: '你好' })
+  const note = await db.get('notes', 'welcome')
+  console.log(note?.text)
+  await db.delete('notes', 'welcome')
+} finally {
+  db.close()
+}
+```
+
+需要修改資料表時，遞增版本並在 `upgrade` 中依 `oldVersion` 執行遷移；多分頁可能阻擋升級，應處理 `blocked`／`blocking`。資料表操作及開啟資料庫可能因權限、隱私模式或配額而失敗，應在呼叫端處理錯誤。IndexedDB 是瀏覽器 API，伺服器端渲染時不要在伺服器初始化；清除資料需明確呼叫 `delete`、`clear` 或 `deleteDB`。`fake-indexeddb` 僅供單元測試，並不提供真實瀏覽器持久化。
 
 ## @repo/validation：Zod
 
@@ -340,6 +375,6 @@ pnpm test:e2e
 pnpm build
 ```
 
-`pnpm test` 使用 Vitest 執行各套件的自動化測試；可使用 `pnpm --filter @repo/rabbitmq-mqtt test` 等指令個別執行。測試涵蓋按鈕互動、Tailwind 樣式、查詢、資料驗證及連線介面；WebSocket 和 RabbitMQ 測試採模擬，尚未連接實際服務。各共用套件均有 lint 和 typecheck 指令。套件用途與既有設定也可參考 `code/README.md`。
+`pnpm test` 使用 Vitest 執行各套件的自動化測試；可使用 `pnpm --filter @repo/indexeddb test` 等指令個別執行。測試涵蓋按鈕互動、Tailwind 樣式、查詢、資料驗證、IndexedDB 資料操作及連線介面；IndexedDB 單元測試使用記憶體替身，重新載入保存由 Playwright 的真實瀏覽器測試驗證。WebSocket 和 RabbitMQ 測試採模擬，尚未連接實際服務。各共用套件均有 lint 和 typecheck 指令。套件用途與既有設定也可參考 `code/README.md`。
 
 Jest 範例位於 `code/tests/jest`，使用 Babel 轉換 TypeScript，測試環境為 Node；Babel 轉換不取代 `pnpm typecheck`。MSW 的 Node 測試範例位於 `code/packages/query/tests/msw.test.ts`，以攔截器模擬成功與錯誤回應，不需真實伺服器。Playwright 測試位於 `code/tests/e2e`，首次執行前需安裝 Chromium，測試時會啟動本機 Vite 伺服器。CI 會安裝 Chromium 並執行這三類測試。
