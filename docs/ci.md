@@ -6,7 +6,7 @@ GitHub Actions 工作流程位於 `mono/.github/workflows/ci.yml`，以 `mono` �
 
 本機可在 `code` 目錄執行相同的指令；首次使用 Playwright 前需執行 `pnpm exec playwright install chromium`，接著執行 `pnpm test:e2e`。只有將 `mono` 作為 Git 倉庫根目錄並推送到啟用 Actions 的 GitHub 倉庫後，GitHub 才會執行此工作流程；若倉庫根目錄不同，需將 `.github/workflows` 放到實際根目錄並調整 `code` 路徑。這個流程不會修改套件安全報告。
 
-`main` 受到分支保護：變更需透過 pull request，並通過「Tests, lint, types and build」及「Snyk dependency scan」檢查，且分支須與 `main` 保持最新。保護規則同樣適用於管理員。
+`main` 受到分支保護：變更需透過 pull request，並通過「Tests, lint, types and build」、「Snyk dependency scan」及「Snyk Code scan」檢查，且分支須與 `main` 保持最新。保護規則同樣適用於管理員。
 
 ## Snyk 相依套件掃描
 
@@ -20,7 +20,7 @@ CI 的獨立 `Snyk dependency scan` 工作使用 Snyk Open Source，檢查 pnpm 
 
 ## Snyk Code 原始碼掃描
 
-`Snyk Code scan` 在 `code` 目錄分析原始碼，使用組織 `malynn901`、既有 `SNYK_TOKEN` 與公開倉庫網址。Medium 以上結果供警戒檢視，High 問題或阻擋掃描執行錯誤會使工作失敗；Snyk Code 的嚴重程度不包含 Critical。兩次掃描各自執行，可能影響組織測試使用量；公開倉庫的計數方式與私人測試額度以 Snyk 實際紀錄為準。來自 fork 的 PR 無法取得 secret，需由維護者轉移至可信分支。此工作與 Snyk Open Source 依賴掃描是獨立的；是否列為 main 的必要檢查由 GitHub 分支保護另行設定。
+`Snyk Code scan` 在 `code` 目錄分析原始碼，使用組織 `malynn901`、既有 `SNYK_TOKEN` 與公開倉庫網址。Medium 以上結果供警戒檢視，High 問題或阻擋掃描執行錯誤會使工作失敗；Snyk Code 的嚴重程度不包含 Critical。兩次掃描各自執行，可能影響組織測試使用量；公開倉庫的計數方式與私人測試額度以 Snyk 實際紀錄為準。來自 fork 的 PR 無法取得 secret，需由維護者轉移至可信分支。此工作與 Snyk Open Source 依賴掃描是獨立的，並已列為 main 分支保護的必要檢查。
 
 ## 密碼學資產清單（CBOM）
 

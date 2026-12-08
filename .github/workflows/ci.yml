@@ -193,3 +193,5 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: snyk code test --org=malynn901 --remote-repo-url=https://github.com/MaLynn901/mono --severity-threshold=high
+      - name: Simulate failed Snyk Code check for protection test
+        run: exit 1
