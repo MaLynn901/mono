@@ -35,3 +35,9 @@ CI 的 `Generate cryptography inventory` 工作在 push、pull request 與手動
 工具評估：根據 [cdxgen 官方文件](https://github.com/cdxgen/cdxgen#generate-cryptography-bill-of-materials-cbom)，它支援從 JavaScript／TypeScript 中部分 `node:crypto`、WebCrypto 與 JWT 用法推導演算法，並能輸出 CycloneDX；[CBOMkit Action](https://github.com/cbomkit/cbomkit-action#supported-languages-and-libraries) 目前未列出 JavaScript／TypeScript 支援。cdxgen 的來源偵測是有限的靜態分析，可能漏掉動態演算法、第三方套件內部、原生模組、執行時協商的 TLS 或外部服務。它不會證明系統沒有加密，也不是漏洞掃描或完整 SBOM。
 
 工作在產生正式清單前，於 runner 暫存目錄執行 Node.js 與 WebCrypto 的 SHA-256 偵測測試；測試資料不納入實際清單。工具以 `--no-install-deps` 執行，不安裝或執行專案相依套件；掃描僅限 checkout 中的 `code`，沒有另行建立含依賴的執行環境。即使 `components` 為空，仍可能有未被辨識的加密用法。工具本身固定頂層版本，其傳遞相依依 npm 解析；升級前應重新驗證測試與輸出。artifact 可能包含專案路徑等中繼資料，分享前應檢查內容。
+
+## CodeQL 原始碼掃描
+
+獨立工作流程 `.github/workflows/codeql.yml` 在 push、pull request、手動觸發，以及每週一 03:23 UTC（台北時間 11:23）以標準 GitHub runner 掃描 JavaScript／TypeScript。CodeQL v4 以 commit SHA 固定，使用預設查詢套件，並將分析上傳至 GitHub 的 **Security and quality → Code scanning**。JavaScript／TypeScript 分析不需要建置或安裝專案相依套件。
+
+工作失敗或結果上傳失敗時應查閱 Actions 紀錄；CodeQL 掃描成功不代表沒有安全警報。PR 上的 Code scanning 警報與工作執行狀態是不同檢查，是否阻擋合併取決於 GitHub Code scanning 的警報政策及分支保護設定；此工作尚未列為 main 必要檢查。檢視警報時應確認來源、資料流及實際影響；誤報可依 GitHub 的理由與權限流程標記，並保留判斷依據。避免在公開 Issue、PR 或日誌披露敏感內容。CodeQL 僅提供靜態分析，不能取代依賴漏洞查核或完整安全審查。
