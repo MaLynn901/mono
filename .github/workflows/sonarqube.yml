@@ -31,6 +31,22 @@ jobs:
             echo 'Configure SONAR_TOKEN, SONAR_ORGANIZATION and SONAR_PROJECT_KEY before running this workflow.' >&2
             exit 1
           fi
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 9.6.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.22.2
+          cache: pnpm
+          cache-dependency-path: code/pnpm-lock.yaml
+      - name: Install dependencies
+        working-directory: code
+        run: pnpm install --frozen-lockfile
+      - name: Generate coverage
+        working-directory: code
+        run: pnpm test:coverage
+      - name: Verify coverage report
+        run: test -s code/coverage/lcov.info
       - name: Analyze
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:

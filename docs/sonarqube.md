@@ -39,4 +39,8 @@ docker run --rm \
 
 如果雲端專案啟用了 Automatic Analysis，須在專案設定中關閉，避免與 CI-based analysis 衝突。設定完成後，workflow 在 main push、pull request 和手動觸發時執行；來自 fork 的 PR 不會取得 repository secret，因此掃描 job 會跳過。缺少設定時 job 會失敗並提示，不會視為掃描通過。掃描成功代表分析已上傳，不等同 Quality Gate 通過；目前未將 Quality Gate 設為合併必要條件。
 
-現階段未產生或匯入覆蓋率報告，因此 SonarQube 不會自動取得現有測試的 coverage；如需覆蓋率，須另外設定產生及匯入 LCOV 報告。
+## 測試覆蓋率
+
+在 `code` 執行 `pnpm install --frozen-lockfile` 和 `pnpm test:coverage`，Vitest 會執行 packages 與網頁互動測試，產生 `code/coverage/lcov.info`。掃描器透過 `sonar.javascript.lcov.reportPaths` 匯入報告；本機掃描前也應先產生報告。此報告不包含 Jest 和 Playwright 測試的覆蓋率，未執行的程式碼不會自動視為已覆蓋。
+
+GitHub Actions 在掃描前安裝相依套件、執行覆蓋率測試，並確認 LCOV 檔案存在。Quality Gate 由 SonarQube 評估，掃描工作成功僅表示上傳成功；請在專案頁面確認 Quality Gate。
