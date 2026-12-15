@@ -1,5 +1,11 @@
 # 套件更新與漏洞修補紀錄
 
+## 2026-12-15：新增測試覆蓋率工具
+
+- 新增 `@vitest/coverage-v8` 5.1.2，並在根工作區加入既有 `fake-indexeddb` 6.2.9 供網頁測試使用；更新 lockfile。
+- `pnpm audit --json` 查核 809 個相依套件，各嚴重程度均為 0；Snyk 依既定安排暫停，未執行掃描。
+- 本機覆蓋率測試 31 項通過，產生 LCOV；SonarQube Quality Gate 以實際雲端分析結果為準。
+
 ## 2026-12-08：新增 IndexedDB 共用套件
 
 - 新增 `@repo/indexeddb`，以 `idb` 8.0.4 提供 IndexedDB Promise API；新增 `fake-indexeddb` 6.2.9 作為開發測試相依，web 加入 workspace 套件與筆記範例。

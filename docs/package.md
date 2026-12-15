@@ -1,6 +1,6 @@
 # 套件安全查核
 
-pnpm audit 查核日期：2026-12-08（台北時間）
+pnpm audit 查核日期：2026-12-15（台北時間）
 
 完整歷程見 [套件更新與漏洞修補紀錄](./package-changelog.md)。
 
@@ -66,7 +66,7 @@ CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 l
 
 ## 範圍與結果
 
-2026-12-08 新增 IndexedDB 套件後，以 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本。查核包含直接與傳遞相依套件；工具回報總計 801 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
+2026-12-15 以 `pnpm-lock.yaml` 執行 `pnpm audit --json`（pnpm 9.6.0），並以 `pnpm list -r --depth 0 --json` 核對直接相依套件版本，版本與下表相符。查核包含直接與傳遞相依套件；工具回報總計 809 個相依套件。查核時 npm registry 回傳的已知漏洞數為：
 
 | 嚴重程度 | 數量 |
 | --- | ---: |
@@ -135,6 +135,7 @@ CI 的 `pnpm dependency audit` 根據 npm registry 回傳的漏洞資料掃描 l
 | @types/react | 19.3.3 | 開發型別 |
 | @types/react-dom | 19.3.0 | 開發型別 |
 | @vitejs/plugin-react | 6.3.0 | 開發工具 |
+| @vitest/coverage-v8 | 5.1.2 | Vitest V8 覆蓋率報告 |
 | typescript | 6.0.3 | 開發工具 |
 | vite | 8.4.1 | 開發及建置工具 |
 | vite-plugin-static-copy | 4.1.1 | Cesium 靜態資源 |
