@@ -13,9 +13,9 @@ function validatePR(pr) {
   let inComment = false
   for (const raw of (pr.body || '').split(/\r?\n/)) {
     // Keep visible segments separate. Comment contents cannot supply headings or evidence.
-    for (const part of raw.split(/(<!--|-->)/)) {
+    for (const part of raw.split(/(<!--|--!?>)/)) {
       if (part === '<!--') inComment = true
-      else if (part === '-->') inComment = false
+      else if (part === '-->' || part === '--!>') inComment = false
       else if (!inComment) {
         const line = part.trim()
         if (/^#{1,6}\s/.test(line)) section = line

@@ -71,5 +71,6 @@ test('comment-only evidence and hidden headings do not satisfy the policy', () =
   for (const risk of ['<!--\n## 風險\n無\n-->', '## 風險\n<!-- 一 --> <!-- 二 -->', '## 風險\n<!-- 未完成']) {
     assert.throws(() => validatePR({ body: prefix + risk }), /風險/)
   }
+  validatePR({ body: prefix + '## 風險\n<!-- 說明 --!>文件更新' })
   validatePR({ body: prefix + '## 風險\n<!-- 說明 -->僅資料格式變更' })
 })
