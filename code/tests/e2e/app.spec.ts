@@ -145,3 +145,32 @@ test('Cesium ion token 無效時顯示錯誤', async ({ page }) => {
   await page.getByRole('button', { name: '載入地圖 ↗' }).click()
   await expect(page.getByText('Cesium ion 圖資載入失敗，請檢查 token、資源權限或網路。')).toBeVisible({ timeout: 30000 })
 })
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  test(`首頁 ${viewport.width} × ${viewport.height} 的鍵盤操作、版面與錯誤檢查`, async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(error.name))
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push('console.error')
+    })
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: /共用套件，\s*實際操作。/ })).toBeVisible()
+    const button = page.getByRole('button', { name: '已點擊 0 次' })
+    for (let step = 0; step < 30; step++) {
+      await page.keyboard.press('Tab')
+      if (await button.evaluate(element => element.matches(':focus-visible'))) break
+    }
+    await expect(button).toBeFocused()
+    await expect(button).toBeInViewport()
+    expect(await button.evaluate(element => {
+      const style = getComputedStyle(element)
+      return element.matches(':focus-visible') && style.outlineStyle !== 'none' &&
+        Number.parseFloat(style.outlineWidth) > 0 && style.outlineColor !== 'rgba(0, 0, 0, 0)'
+    })).toBe(true)
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: '已點擊 1 次' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+    expect(errors).toEqual([])
+  })
+}

@@ -12,15 +12,18 @@ permissions:
 jobs:
   scan:
     name: SonarQube Cloud scan
-    # Forked PRs do not receive repository secrets. Do not use pull_request_target
-    # to run untrusted PR code with credentials.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Require a trusted branch for analysis
+        if: github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')
+        run: |
+          echo "::error::No trusted scan available. Review the change and open a new PR from a reviewed branch in this repository."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Check SonarQube Cloud configuration
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -47,7 +50,7 @@ jobs:
         run: pnpm test:coverage
       - name: Verify coverage report
         run: test -s code/coverage/lcov.info
-      - name: Analyze
+      - name: Analyze and wait for Quality Gate
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -55,3 +58,5 @@ jobs:
           args: >
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
