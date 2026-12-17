@@ -55,3 +55,18 @@ CI 的 `Generate cryptography inventory` 工作在 push、pull request 與手動
 獨立工作流程 `.github/workflows/codeql.yml` 在 push、pull request、手動觸發，以及每週一 03:23 UTC（台北時間 11:23）以標準 GitHub runner 掃描 JavaScript／TypeScript。CodeQL v4 以 commit SHA 固定，使用預設查詢套件，並將分析上傳至 GitHub 的 **Security and quality → Code scanning**。JavaScript／TypeScript 分析不需要建置或安裝專案相依套件。
 
 工作失敗或結果上傳失敗時應查閱 Actions 紀錄；CodeQL 掃描成功不代表沒有安全警報。PR 上的 Code scanning 警報與工作執行狀態是不同檢查，是否阻擋合併取決於 GitHub Code scanning 的警報政策及分支保護設定；此工作尚未列為 main 必要檢查。檢視警報時應確認來源、資料流及實際影響；誤報可依 GitHub 的理由與權限流程標記，並保留判斷依據。避免在公開 Issue、PR 或日誌披露敏感內容。CodeQL 僅提供靜態分析，不能取代依賴漏洞查核或完整安全審查。
+
+## PR 與套件文件檢查
+
+本機在倉庫根目錄執行 `node --test .github/scripts/*.test.cjs`。工作流程透過 GitHub 事件資料取得 PR 說明，不把文字插入 shell。PR 建立、重新開啟、更新提交、編輯說明或轉為正式 PR 時，CI 會重新執行。使用範本的「範圍」「驗證」「風險」三個二級標題，逐項填寫。若不適用，請附原因。Dependabot 機器人僅免填說明。
+
+- PR 的 `PR and package policy` 比較共同祖先與 PR head。推送的 `Package policy` 比較推送前後版本，首次推送功能分支及手動執行則從與 origin/main 的共同祖先比較。若基準遺失，檢查會失敗。手動執行 main 與自身沒有差異，不能取代 PR 檢查。
+- 修改 code 下任何 package.json（含 scripts）須在 code 執行 `pnpm audit --json`，更新 docs/package.md，保留「pnpm audit 查核日期：YYYY-MM-DD」格式。同日重查也應記錄本次查核範圍與結果。
+- 相依宣告變動、新增或刪除 manifest、鎖檔或套件修補檔變動，另須在 docs/package-changelog.md 第一筆紀錄前插入新項目，以 `## YYYY-MM-DD` 開頭，列出版本差異、查核與驗證結果，保留所有原紀錄。Dependabot PR 也須補件。
+- CI 只檢查異動與基本格式。審查者須核對實際版本、查核結果、日期、驗收證據與核准範圍。CI 不會修改文件或代為簽核。
+
+Playwright 保留 375 × 812 案例，並在 1440 × 900 與 390 × 844 驗證首頁標題、Tab 聚焦、可見外框、Enter 計數、水平溢位、未處理例外與 console 錯誤。這些案例只涵蓋首頁指定操作。
+
+### 分支保護啟用順序
+
+保留現有兩項必要檢查。先在可信分支的 PR 核對相同提交上的 `PR and package policy` 與 `SonarQube Cloud scan` 成功和失敗結果，確認外部貢獻重驗方式，再經授權將兩者列為必要檢查並回讀設定。不可選取推送專用的 `Package policy`。尚未設定前，新工作的失敗不一定會阻擋合併。詳見 [SonarQube 說明](./sonarqube.md)。
