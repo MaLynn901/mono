@@ -65,3 +65,11 @@ test('push and PR ranges use event commits and fail on missing baseline', () => 
   assert.throws(() => range('push', {}, head))
   assert.throws(() => range('push', initial, head, () => ''))
 })
+
+test('comment-only evidence and hidden headings do not satisfy the policy', () => {
+  const prefix = '## 範圍\n文件\n## 驗證\n本機通過\n'
+  for (const risk of ['<!--\n## 風險\n無\n-->', '## 風險\n<!-- 一 --> <!-- 二 -->', '## 風險\n<!-- 未完成']) {
+    assert.throws(() => validatePR({ body: prefix + risk }), /風險/)
+  }
+  validatePR({ body: prefix + '## 風險\n<!-- 說明 -->僅資料格式變更' })
+})

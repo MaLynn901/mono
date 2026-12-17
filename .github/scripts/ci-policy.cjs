@@ -8,12 +8,20 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer
 
 function validatePR(pr) {
   if (pr.user?.login === 'dependabot[bot]' && pr.user.type === 'Bot') return
-  const lines = (pr.body || '').replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)
   const filled = new Set()
   let section
-  for (const line of lines) {
-    if (/^#{1,6}\s/.test(line)) section = line.trim()
-    else if (line.trim() && !/^(待填|不適用|N\/A|[-*] \[ \])$/i.test(line.trim())) filled.add(section)
+  let inComment = false
+  for (const raw of (pr.body || '').split(/\r?\n/)) {
+    // Keep visible segments separate. Comment contents cannot supply headings or evidence.
+    for (const part of raw.split(/(<!--|-->)/)) {
+      if (part === '<!--') inComment = true
+      else if (part === '-->') inComment = false
+      else if (!inComment) {
+        const line = part.trim()
+        if (/^#{1,6}\s/.test(line)) section = line
+        else if (line && !/^(待填|不適用|N\/A|[-*] \[ \])$/i.test(line)) filled.add(section)
+      }
+    }
   }
   for (const name of ['## 範圍', '## 驗證', '## 風險']) {
     if (!filled.has(name)) throw new Error('請填寫 PR 欄位與具體內容 ' + name)
